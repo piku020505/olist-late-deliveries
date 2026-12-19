@@ -3,447 +3,388 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What late deliveries cost a marketplace</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=VT323&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"><!--/skin-fonts-->
-
-
-
-
-
-
-
-
-
-<meta name="description" content="Strategy and ops case on 96,470 Olist orders: late orders are 6.8% of deliveries but 32.5% of 1-2 star reviews.">
-<meta property="og:type" content="article">
-<meta property="og:title" content="What late deliveries cost a marketplace">
-<meta property="og:description" content="Strategy and ops case on 96,470 Olist orders: late orders are 6.8% of deliveries but 32.5% of 1-2 star reviews.">
-<meta property="og:url" content="https://piku020505.github.io/olist-late-deliveries/">
+<title>Night Shift: what late deliveries really cost a marketplace</title>
+<meta name="description" content="A 3D ops-room game on 96,470 real Olist orders. Watch 20 months of deliveries cross Brazil, see late ones turn into 1-star reviews, then fund one fix.">
+<meta property="og:title" content="Night Shift: you run Brazil's marketplace. Can you stop the 1-star storm?">
+<meta property="og:description" content="Replay 20 months of real Olist orders, then pick the fix that cuts the most late deliveries.">
 <meta property="og:image" content="https://piku020505.github.io/olist-late-deliveries/cover.png">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://piku020505.github.io/olist-late-deliveries/cover.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=VT323&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    color-scheme: dark;
-    --bg: #12151a; --panel: #1a1f26; --line: #2a313b; --ink: #eef1f4; --ink2: #9aa4b1; --grid: #262c35;
-    --blue: #338ced; --orange: #e76624; --muted: #4a525e;
-  }
-  @media (prefers-color-scheme: light) {
-    :root { color-scheme: light; --bg: #f4f5f7; --panel: #fff; --line: #dfe2e7; --ink: #15191e; --ink2: #5c6570;
-            --grid: #eceef1; --blue: #257de0; --orange: #f47230; --muted: #c3c8cf; }
-  }
+  :root { --bg: #030806; --ink: #e9ffe9; --g: #39ff88; --g2: #1c7a45; --amber: #ffb000; --red: #ff3b30; --dim: #7fa58d; --line: rgba(57,255,136,.18); color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15.5px/1.6 Inter, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px 80px; }
-  .tag { display: inline-block; font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em;
-         color: var(--orange); border: 1px solid var(--orange); padding: 5px 8px; border-radius: 4px; }
-  h1 { font-size: 36px; line-height: 1.15; margin: 16px 0 10px; letter-spacing: -.01em; max-width: 820px; }
-  h2 { font-size: 21px; margin: 52px 0 6px; }
-  .lede { color: var(--ink2); font-size: 17px; max-width: 760px; margin: 0; }
-  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 28px 0 0; }
-  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
-  .kpi .n { font: 600 34px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .kpi .n small { font-size: 15px; color: var(--ink2); font-weight: 400; }
-  .kpi .l { color: var(--ink2); font-size: 14px; margin-top: 8px; }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 10px; position: relative; }
-  .sub { color: var(--ink2); max-width: 780px; margin: 0 0 16px; }
-  .rec { border-left: 3px solid var(--orange); padding: 4px 0 4px 16px; margin: 26px 0 0; font-size: 17px; max-width: 820px; }
-  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 13px; line-height: 1.45;
-         padding: 8px 10px; border-radius: 6px; opacity: 0; max-width: 260px; z-index: 5; }
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; color: var(--ink2); font-size: 14px; }
-  select { font: inherit; font-size: 14px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
-  .legend { display: inline-flex; gap: 16px; font-size: 13.5px; color: var(--ink); }
-  .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
-  .sim { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .lever { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-  .lever h3 { margin: 0 0 2px; font-size: 15.5px; }
-  .lever p { margin: 0 0 10px; color: var(--ink2); font-size: 13.5px; }
-  .lever input[type=range] { width: 100%; accent-color: var(--blue); }
-  .lever .val { font: 600 13px ui-monospace, Menlo, monospace; color: var(--ink); }
-  .out { font: 600 24px/1.2 ui-monospace, Menlo, monospace; margin-top: 8px; }
-  .out small { display: block; font: 400 13px/1.5 Inter, sans-serif; color: var(--ink2); margin-top: 2px; }
-  .lever.no { border-style: dashed; }
-  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
-  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
-  th { color: var(--ink2); font-weight: 500; font-size: 13px; }
-  td.n, th.n { text-align: right; font-family: ui-monospace, Menlo, monospace; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  ul li, ol li { margin: 6px 0; }
-  a { color: var(--blue); }
-  footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 13.5px; }
-  @media (max-width: 760px) { .kpis, .sim, .grid2 { grid-template-columns: 1fr; } h1 { font-size: 28px; } }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Space Grotesk", system-ui, sans-serif; }
+  a { color: inherit; } button { font: inherit; color: inherit; }
+  .px { font-family: VT323, ui-monospace, monospace; }
+  #stage { position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; }
+  #gl { position: absolute; inset: 0; z-index: 0; } #gl canvas { display: block; }
+  #stage::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65)); }
+  .hud { position: absolute; z-index: 5; pointer-events: none; } .hud > * { pointer-events: auto; }
+  .top { top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 14px 20px; gap: 12px; align-items: flex-start; }
+  .brand { font: 26px/1 VT323, monospace; color: var(--g); text-decoration: none; letter-spacing: .06em; text-shadow: 0 0 10px rgba(57,255,136,.7); }
+  .brand small { display: block; font-size: 15px; color: var(--dim); }
+  .cases { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .cases a { font: 19px VT323, monospace; text-decoration: none; padding: 3px 10px; border: 1px solid var(--line); color: var(--dim); }
+  .cases a[aria-current] { color: var(--bg); background: var(--g); border-color: var(--g); } .cases a:hover { color: var(--g); border-color: var(--g); }
 
+  .panel { background: rgba(3,12,8,.82); border: 1px solid var(--line); box-shadow: 0 0 0 1px rgba(0,0,0,.6), inset 0 0 30px rgba(57,255,136,.05); }
+  .clock { left: 20px; top: 84px; padding: 14px 18px; width: 310px; }
+  .clock .lab { font: 17px VT323, monospace; color: var(--dim); letter-spacing: .1em; }
+  .clock .m { white-space: nowrap; font: 60px/1 VT323, monospace; color: var(--g); text-shadow: 0 0 16px rgba(57,255,136,.6); }
+  .clock .ev { font: 20px VT323, monospace; color: var(--amber); min-height: 24px; }
+  .ctr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .ctr div { border-top: 1px solid var(--line); padding-top: 6px; }
+  .ctr b { display: block; font: 34px/1 VT323, monospace; } .ctr span { font-size: 12px; color: var(--dim); }
+  .ctr .r b { color: var(--red); text-shadow: 0 0 12px rgba(255,59,48,.6); }
+  .meter { margin-top: 10px; height: 10px; background: rgba(255,255,255,.06); position: relative; } .meter i { position: absolute; inset: 0 auto 0 0; background: var(--g); width: 0; }
+  .board { right: 20px; top: 84px; width: 260px; padding: 12px 14px; }
+  .board h3 { margin: 0 0 6px; font: 18px VT323, monospace; color: var(--dim); letter-spacing: .1em; font-weight: 400; }
+  .row { display: grid; grid-template-columns: 34px 1fr 52px; gap: 8px; align-items: center; font: 19px/1.25 VT323, monospace; }
+  .row .t { height: 8px; background: rgba(255,255,255,.06); } .row .t i { display: block; height: 100%; background: var(--red); transition: width .4s; }
+  .row .v { text-align: right; color: var(--amber); }
+  .legend2 { margin-top: 8px; font: 16px VT323, monospace; color: var(--dim); }
+  .legend2 i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 6px 0 0; vertical-align: middle; }
 
+  .ops { left: 50%; bottom: 18px; transform: translateX(-50%); width: min(980px, calc(100% - 40px)); padding: 14px 16px; display: none; }
+  .ops.on { display: block; animation: rise .5s cubic-bezier(.2,1.3,.3,1); } @keyframes rise { from { transform: translate(-50%, 40px); opacity: 0; } }
+  .ops h2 { font: 400 24px/1.05 "Archivo Black", sans-serif; margin: 0 0 4px; } .ops h2 em { font-style: normal; color: var(--red); }
+  .ops p.s { margin: 0 0 10px; color: var(--dim); font-size: 14px; }
+  .fixes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .fix { text-align: left; padding: 12px; background: rgba(57,255,136,.05); border: 1px solid var(--line); cursor: pointer; min-height: 112px; position: relative; transition: transform .15s, border-color .15s; }
+  .fix:hover { transform: translateY(-3px); border-color: var(--g); } .fix[aria-pressed="true"] { background: var(--g); color: var(--bg); border-color: var(--g); }
+  .fix b { display: block; font: 700 15px/1.2 "Space Grotesk", sans-serif; margin-bottom: 6px; } .fix span { font-size: 12.5px; color: var(--dim); display: block; }
+  .fix[aria-pressed="true"] span { color: #08321b; }
+  .fix .cost { font: 16px/1 VT323, monospace; color: var(--amber); margin-bottom: 6px; letter-spacing: .08em; } .fix[aria-pressed="true"] .cost { color: #08321b; }
+  .res { display: none; margin-top: 12px; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; border-top: 1px dashed var(--line); padding-top: 12px; }
+  .res.on { display: grid; }
+  .res .big { font: 64px/1 VT323, monospace; color: var(--g); text-shadow: 0 0 16px rgba(57,255,136,.6); } .res .big.warn { color: var(--amber); }
+  .res p { margin: 0; font-size: 14px; color: #cfe9d7; } .res .grade { font: 400 28px "Archivo Black", sans-serif; padding: 6px 14px; border: 3px solid currentColor; transform: rotate(-4deg); }
+  .res .grade.a { color: var(--g); } .res .grade.b { color: var(--amber); } .res .grade.c { color: var(--red); }
+  .replay { font: 20px VT323, monospace; background: none; border: 1px solid var(--g); color: var(--g); padding: 4px 12px; cursor: pointer; margin-left: 8px; }
 
+  .intro { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 24px; text-align: center; background: radial-gradient(ellipse, rgba(3,8,6,.5), rgba(3,8,6,.95)); transition: opacity .6s, visibility .6s; }
+  .intro.off { opacity: 0; visibility: hidden; }
+  .intro .k { font: 22px VT323, monospace; color: var(--amber); letter-spacing: .14em; }
+  .intro h1 { font: 400 clamp(46px, 9vw, 130px)/.88 "Archivo Black", sans-serif; margin: 10px 0 16px; letter-spacing: -.02em; }
+  .intro h1 span { color: var(--g); text-shadow: 0 0 30px rgba(57,255,136,.55); display: block; }
+  .intro p { max-width: 580px; margin: 0 auto 24px; color: #cfe9d7; font-size: 17px; }
+  .go { font: 32px VT323, monospace; letter-spacing: .1em; padding: 10px 34px; background: var(--g); color: var(--bg); border: 0; cursor: pointer; box-shadow: 0 0 40px rgba(57,255,136,.6); animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { box-shadow: 0 0 10px rgba(57,255,136,.3); } }
+  .intro .skip { display: block; margin-top: 16px; font: 19px VT323, monospace; color: var(--dim); }
+  .nogl { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 30px; color: var(--dim); z-index: 1; }
+  .speed { font: 18px VT323, monospace; margin-top: 8px; display: flex; gap: 6px; } .speed button { background: none; border: 1px solid var(--line); color: var(--dim); padding: 0 8px; cursor: pointer; }
+  .speed button[aria-pressed="true"] { color: var(--g); border-color: var(--g); }
 
+  /* story */
+  .story { padding: 0 20px; }
+  .beat { min-height: 90vh; max-width: 1100px; margin: 0 auto; display: grid; align-content: center; padding: 80px 0; }
+  .beat .k { font: 22px VT323, monospace; color: var(--amber); letter-spacing: .14em; margin-bottom: 14px; }
+  .beat h2 { font: 400 clamp(34px, 6vw, 84px)/.92 "Archivo Black", sans-serif; margin: 0 0 22px; letter-spacing: -.02em; } .beat h2 em { font-style: normal; color: var(--g); } .beat h2 .r { color: var(--red); }
+  .beat p { font-size: 19px; color: #cfe9d7; max-width: 680px; margin: 0; }
+  .rv { opacity: 0; transform: translateY(40px); transition: opacity .8s, transform .8s cubic-bezier(.2,.8,.2,1); } .rv.in { opacity: 1; transform: none; }
+  .waf2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 30px; }
+  .waf2 h3 { font: 22px VT323, monospace; color: var(--dim); font-weight: 400; margin: 0 0 10px; } .waf2 h3 b { color: var(--ink); font-size: 34px; }
+  .wf { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 320px; } .wf i { aspect-ratio: 1; background: #11261a; transition: background .3s; } .wf i.on { background: var(--red); box-shadow: 0 0 8px rgba(255,59,48,.6); }
+  .bk { display: grid; gap: 10px; margin-top: 30px; max-width: 860px; }
+  .bk div { display: grid; grid-template-columns: 150px 1fr 60px; gap: 12px; align-items: center; font: 20px VT323, monospace; }
+  .bk .t { height: 26px; background: rgba(255,255,255,.05); } .bk .t i { display: block; height: 100%; width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1); background: var(--g); } .bk .late i { background: var(--red); }
+  .stg { display: grid; gap: 14px; margin-top: 30px; max-width: 900px; }
+  .stg .l { font: 22px VT323, monospace; color: var(--dim); } .stg .tr { display: flex; height: 36px; } .stg .tr i { display: block; height: 100%; width: 0; transition: width 1.4s; }
+  .stg .h { background: #2a5a3e; } .stg .tt { background: var(--g); } .stg .late .tt { background: var(--red); }
+  .stg .tr span { font: 20px VT323, monospace; padding-left: 8px; align-self: center; white-space: nowrap; }
+  .end { text-align: center; } .end p { margin: 0 auto; } .ctas { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+  .ctas a { text-decoration: none; font: 22px VT323, monospace; padding: 8px 18px; border: 1px solid var(--g); color: var(--g); } .ctas a.p { background: var(--g); color: var(--bg); }
+  .fine { font: 17px VT323, monospace; color: var(--dim); max-width: 780px; margin: 26px auto 0; }
+  footer { text-align: center; padding: 30px 20px 50px; font: 17px VT323, monospace; color: var(--dim); }
 
-
-
-
-
-
-
-  /* ==== skin (tools/skins.py) ==== */
-  html { scroll-behavior: smooth; } #evidence { scroll-margin-top: 64px; }
-  .xnav { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 14px; padding: 10px 18px; }
-  .xnav .brand { font-weight: 800; white-space: nowrap; text-decoration: none; color: inherit; }
-  .xnav .cases { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
-  .xnav .cases::-webkit-scrollbar { display: none; }
-  .xnav .cases a { white-space: nowrap; text-decoration: none; color: inherit; padding: 7px 12px; border-radius: 999px; opacity: .78; }
-  .xnav .cases a:hover { opacity: 1; }
-  .xnav .cases a[aria-current] { opacity: 1; }
-  .xnav .cases a small { opacity: .7; margin-left: 5px; font-weight: 400; }
-  .xbar { position: absolute; left: 0; bottom: -2px; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); }
-  .xhero { position: relative; overflow: hidden; }
-  .xcta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
-  .xcta a { text-decoration: none; display: inline-block; transition: transform .15s; }
-  .xcta a:hover { transform: translateY(-3px) rotate(-1deg); }
-  .x-rv { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
-  .x-rv.x-on { opacity: 1; transform: none; }
-  .xpop { opacity: 0; transform: translateY(16px) scale(.96); animation: xpop .7s cubic-bezier(.2,1.3,.4,1) forwards; }
-  @keyframes xpop { to { opacity: 1; transform: none; } }
-  @media (max-width: 860px) { .xnav .brand { display: none; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition: none !important; }
-    .x-rv, .xpop { opacity: 1 !important; transform: none !important; } }
-  @media print { .xnav { display: none; } .x-rv { opacity: 1; transform: none; } }
-
-  :root, :root:root { color-scheme: light; --bg: #efe6cf; --panel: #fbf6e8; --line: #1d1d1b; --ink: #1d1d1b; --ink2: #5d584c; --grid: #e3dac2;
-    --blue: #257de0; --orange: #e76624; --muted: #c3bba5; }
-  @media (prefers-color-scheme: dark), (prefers-color-scheme: light) { :root, :root:root { color-scheme: light; --bg: #efe6cf; --panel: #fbf6e8; --line: #1d1d1b;
-    --ink: #1d1d1b; --ink2: #5d584c; --grid: #e3dac2; --blue: #257de0; --orange: #e76624; --muted: #c3bba5; } }
-  body { background: #efe6cf url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); font-family: "Space Grotesk", system-ui, sans-serif; }
-  h2 { font-family: "Archivo Black", Impact, sans-serif !important; font-weight: 400 !important; font-size: 30px !important; letter-spacing: -.01em; text-transform: uppercase; }
-  .panel, .kpi, .lever, .sim { border: 2.5px solid #1d1d1b !important; border-radius: 6px !important; box-shadow: 7px 7px 0 #1d1d1b !important; background: #fbf6e8 !important; position: relative; }
-  .panel { padding-top: 40px !important; }
-  .panel::before { content: "■ ■ ■   DATA.EXE"; position: absolute; left: 0; right: 0; top: 0; height: 26px; padding: 5px 10px; box-sizing: border-box;
-    background: #1d1d1b; color: #f4d03f; font: 16px/16px VT323, monospace; letter-spacing: .12em; }
-  .kpi .n { font-family: VT323, monospace !important; font-size: 52px !important; color: #e76624; }
-  .rec { border-left: 0 !important; background: #f4d03f !important; border: 2.5px solid #1d1d1b !important; box-shadow: 7px 7px 0 #1d1d1b; padding: 16px 18px !important; border-radius: 6px; }
-  .xnav { background: #1d1d1b; color: #f4d03f; font: 20px VT323, monospace; letter-spacing: .04em; border-bottom: 3px solid #e76624; }
-  .xnav .cases a { border-radius: 0; } .xnav .cases a[aria-current] { background: #f4d03f; color: #1d1d1b; }
-  .xbar { background: linear-gradient(90deg, #e94b3c, #f4a52b, #f4d03f, #3fae58, #2f7de1, #8b4fd8); height: 4px; }
-  .oh { background: #1d1d1b url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.2 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); padding: 40px 22px 54px; color: #1d1d1b; }
-  .oh-grid { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1.55fr 1fr; grid-auto-rows: auto; gap: 18px; }
-  .oh-p { border-radius: 14px; position: relative; overflow: hidden; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.16 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
-  .oh-id { background-color: #efe6cf; padding: 22px; display: grid; grid-template-columns: 150px 1fr; gap: 20px; }
-  .oh-ph { background: linear-gradient(160deg, #f4a52b, #e94b3c 60%, #8b4fd8); border-radius: 8px; display: grid; place-items: center; min-height: 170px; position: relative; }
-  .oh-ph span { position: absolute; bottom: 8px; left: 8px; right: 8px; background: #fbf6e8; font: 15px VT323, monospace; text-align: center; border: 2px solid #1d1d1b; transform: rotate(-3deg); }
-  .oh-id h1 { font: 400 clamp(30px, 3.6vw, 46px)/.98 "Archivo Black", Impact, sans-serif; margin: 0 0 10px; letter-spacing: -.02em; }
-  .oh-id p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; color: #3b382f; }
-  .oh-tb { border: 2px solid #1d1d1b; border-collapse: collapse; width: 100%; font: 18px/1.1 VT323, monospace; }
-  .oh-tb td { border: 2px solid #1d1d1b; padding: 4px 8px; } .oh-tb td:first-child { color: #6b6457; width: 38%; }
-  .oh-rb { background: conic-gradient(from 200deg at 30% 120%, #e94b3c, #f4a52b, #f4d03f, #3fae58, #2f7de1, #8b4fd8, #e94b3c); padding: 22px;
-    display: flex; flex-direction: column; justify-content: flex-end; min-height: 240px; }
-  .oh-rb b { font: 400 clamp(38px, 4.6vw, 64px)/.92 "Archivo Black", Impact, sans-serif; color: #1d1d1b; mix-blend-mode: multiply; letter-spacing: -.02em; }
-  .oh-rb small { font: 20px VT323, monospace; margin-top: 8px; }
-  .oh-y { grid-column: 1 / -1; background-color: #f4d03f; padding: 26px 28px; display: grid; grid-template-columns: 1fr 380px; gap: 22px; align-items: center; }
-  .oh-y h2 { font: 400 clamp(36px, 5vw, 70px)/.95 "Archivo Black", Impact, sans-serif !important; margin: 0; text-transform: none; }
-  .oh-y h2 em { font-style: normal; color: #e76624; -webkit-text-stroke: 2px #1d1d1b; }
-  .oh-y p { font-size: 17px; line-height: 1.5; margin: 14px 0 0; max-width: 560px; }
-  .oh-y svg { width: 100%; height: auto; display: block; }
-  .oh-o { background-color: #f4a52b; padding: 22px; } .oh-g { background-color: #7cc576; padding: 22px; }
-  .oh-o h3, .oh-g h3 { font: 400 34px/1 "Archivo Black", Impact, sans-serif; margin: 0 0 10px; }
-  .oh-big { font: 64px/1 VT323, monospace; } .oh-big small { font-size: 28px; }
-  .oh-o p, .oh-g p { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
-  .oh .xcta a { font: 22px VT323, monospace; padding: 8px 16px; background: #fbf6e8; border: 2.5px solid #1d1d1b; box-shadow: 4px 4px 0 #1d1d1b; color: #1d1d1b; border-radius: 0; }
-  .oh .xcta a.c1 { background: #e76624; color: #fff; }
-  .blink { animation: blink 1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } }
-  @media (max-width: 860px) { .oh-grid, .oh-y { grid-template-columns: 1fr; } .oh-id { grid-template-columns: 1fr; } .oh-ph { min-height: 120px; } }
-
-  .og { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; }
-  .win { background: #efe6cf; border: 3px solid #f4d03f; border-radius: 10px; overflow: hidden; box-shadow: 8px 8px 0 #e76624; }
-  .win .bar { background: #f4d03f; color: #1d1d1b; font: 20px/1 VT323, monospace; padding: 7px 10px; display: flex; justify-content: space-between; letter-spacing: .06em; }
-  .win .body { padding: 22px 24px 24px; }
-  .win h1 { font: 400 clamp(28px, 3.3vw, 44px)/1.02 "Archivo Black", Impact, sans-serif; margin: 0 0 6px; letter-spacing: -.02em; }
-  .win .lead { margin: 0 0 16px; font-size: 15.5px; color: #3b382f; }
-  .tabs3 { display: flex; gap: 6px; margin-bottom: 14px; } .tabs3 button { font: 19px VT323, monospace; padding: 6px 12px; border: 2px solid #1d1d1b; background: #fbf6e8; cursor: pointer; color: #1d1d1b; }
-  .tabs3 button[aria-pressed="true"] { background: #1d1d1b; color: #f4d03f; }
-  .q { font: 400 22px/1.2 "Archivo Black", Impact, sans-serif; margin: 4px 0 12px; }
-  .q small { display: block; font: 15px "Space Grotesk", sans-serif; color: #5d584c; margin-top: 6px; }
-  .guess { display: flex; align-items: center; gap: 16px; }
-  .guess input { flex: 1; accent-color: #e76624; height: 28px; }
-  .guess output { font: 52px/1 VT323, monospace; min-width: 96px; text-align: right; }
-  .btn8 { font: 24px VT323, monospace; padding: 10px 18px; border: 2.5px solid #1d1d1b; background: #e76624; color: #fff; cursor: pointer; box-shadow: 4px 4px 0 #1d1d1b; margin-top: 12px; }
-  .btn8:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #1d1d1b; }
-  .scr { margin-top: 16px; background: #14301c; border: 6px solid #1d1d1b; border-radius: 8px; padding: 14px; color: #7CFC8A; font: 22px/1.25 VT323, monospace; display: grid;
-    grid-template-columns: 1fr 180px; gap: 14px; min-height: 196px; }
-  .scr .big { font-size: 56px; color: #f4d03f; line-height: 1; }
-  .waf { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; align-content: start; } .waf i { aspect-ratio: 1; background: #2c5236; } .waf i.on { background: #e76624; } .waf i.me { outline: 2px solid #f4d03f; outline-offset: -2px; }
-  .disks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .disk { position: relative; border: 2.5px solid #1d1d1b; background: #2f7de1; color: #fff; padding: 34px 10px 10px; cursor: pointer; text-align: left; font: 15px/1.2 "Space Grotesk", sans-serif;
-    min-height: 128px; box-shadow: 4px 4px 0 #1d1d1b; transition: transform .15s; }
-  .disk::before { content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 24px; background: #d8d8d8; border: 2px solid #1d1d1b; border-top: 0; }
-  .disk:hover { transform: translateY(-3px) rotate(-1deg); } .disk[aria-pressed="true"] { background: #e76624; transform: translateY(-6px); }
-  .disk.bad { background: #8b4fd8; } .disk b { display: block; font: 22px VT323, monospace; }
-  .side { display: grid; gap: 18px; align-content: start; }
-  @media (max-width: 900px) { .og { grid-template-columns: minmax(0, 1fr); } .disks { grid-template-columns: 1fr 1fr; } .scr { grid-template-columns: 1fr; } }
-
-  .wrap > .tag, .wrap > h1, .wrap > .lede, .wrap > .kpis, .wrap > .rec { display: none !important; }
+  @media (max-width: 860px) {
+    .cases { display: none; } .board { display: none; }
+    .clock { top: 62px; left: 12px; right: 12px; width: auto; padding: 10px 12px; } .clock .m { font-size: 44px; } .ctr { grid-template-columns: repeat(4, 1fr); } .ctr b { font-size: 24px; } .ctr span { font-size: 10.5px; display: block; line-height: 1.2; }
+    .ops { bottom: 10px; width: calc(100% - 20px); padding: 12px; max-height: 64vh; overflow: auto; } .fixes { grid-template-columns: 1fr 1fr; } .fix { min-height: 0; } .fix span { display: none; }
+    .res { grid-template-columns: auto 1fr; } .res .grade { display: none; } .res .big { font-size: 44px; }
+    .waf2 { grid-template-columns: 1fr; } .bk div { grid-template-columns: 104px 1fr 46px; font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .go { animation: none; } .rv { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
-<!--skin--><nav class="xnav" aria-label="Case studies"><a class="brand" href="https://case-files-pravin.vercel.app/">CASE FILES · Pravin Kumar Mahato</a><div class="cases"><a href="https://piku020505.github.io/bangalore-kitchen-gap/">Delivery kitchen<small>Founder's office</small></a><a href="https://piku020505.github.io/olist-late-deliveries/" aria-current="page">Late deliveries<small>Strategy & ops</small></a><a href="https://piku020505.github.io/instacart-habits/">Weekly habit<small>Growth & CRM</small></a><a href="https://piku020505.github.io/noisefit-review-roadmap/">Reviews to roadmap<small>Product</small></a></div><div class="xbar"></div></nav>
-<header class="xhero oh" id="top">
-  <div class="og">
-    <div class="win xpop">
-      <div class="bar"><span>■ LATE.EXE  ·  you are the ops lead</span><span>_ □ ×</span></div>
-      <div class="body">
-        <h1>What do late deliveries really cost a marketplace?</h1>
-        <p class="lead">96,470 real Olist orders (Brazil, 2016-2018). First guess the damage, then spend your budget on one fix.</p>
-        <div class="tabs3"><button id="t1" aria-pressed="true">1. GUESS</button><button id="t2" aria-pressed="false">2. FUND A FIX</button></div>
-        <div id="p1">
-          <div class="q">Only 6.8% of orders arrive late. What share of all 1-2★ reviews do you think they cause?<small>Drag, then lock it in.</small></div>
-          <div class="guess"><input type="range" id="gs" min="0" max="100" value="10" aria-label="Your guess in percent"><output id="go">10%</output></div>
-          <button class="btn8" id="lock">LOCK IN ▸</button>
-        </div>
-        <div id="p2" hidden>
-          <div class="q">You can fund one fix this quarter. Which one?<small>Each disk is sized on the real orders. Click one to run it.</small></div>
-          <div class="disks" id="disks"></div>
-        </div>
-        <div class="scr" aria-live="polite"><div><div id="s-t">&gt; waiting for input_</div><div class="big" id="s-b"></div><div id="s-c"></div></div><div class="waf" id="waf"></div></div>
-        <div class="xcta "><a class="c1" href="#evidence">See the evidence ↓</a><a class="c2" href="https://github.com/piku020505/olist-late-deliveries/blob/main/memo.md">Read the memo</a><a class="c3" href="https://github.com/piku020505/olist-late-deliveries">Code &amp; data</a></div>
-      </div>
-    </div>
-    <div class="side">
-      <div class="oh-p oh-rb xpop" style="animation-delay:.1s;min-height:180px"><b>Hello, 96,470 orders.</b><small>C:\OLIST&gt; run diagnosis.exe</small></div>
-      <div class="oh-p oh-o xpop" style="animation-delay:.2s"><h3>Review score</h3><div class="oh-big">2.27★ <small>late</small></div><div class="oh-big">4.29★ <small>on time</small></div></div>
-      <div class="oh-p oh-g xpop" style="animation-delay:.3s"><h3>With the carrier</h3><div class="oh-big">26.2 <small>days, late orders</small></div><div class="oh-big">7.0 <small>days, on time</small></div>
-        <p>Median days in transit. That's where the delay builds up.</p></div>
-    </div>
+<section id="stage" class="pre" aria-label="Night Shift, a 3D replay of Olist deliveries across Brazil">
+  <div id="gl"></div>
+  <div class="nogl" id="nogl"><p>This replay needs WebGL, which your browser has turned off. The story below has every number.</p></div>
+  <div class="hud top">
+    <a class="brand" href="https://case-files-pravin.vercel.app/">NIGHT_SHIFT.EXE<small>CASE FILES · PRAVIN KUMAR MAHATO</small></a>
+    <nav class="cases" aria-label="Case studies">
+      <a href="https://piku020505.github.io/bangalore-kitchen-gap/">Delivery kitchen</a>
+      <a href="https://piku020505.github.io/olist-late-deliveries/" aria-current="page">Late deliveries</a>
+      <a href="https://piku020505.github.io/instacart-habits/">Weekly habit</a>
+      <a href="https://piku020505.github.io/noisefit-review-roadmap/">Reviews to roadmap</a>
+      <a href="evidence.html">Full analysis</a>
+    </nav>
   </div>
-</header>
-<!--/skin-->
-<div class="wrap" id="evidence">
-  <span class="tag">STRATEGY &amp; OPS CASE · OLIST MARKETPLACE</span>
-  <h1>What late deliveries really cost a marketplace, and which fix to fund first</h1>
-  <p class="lede">96,470 delivered orders from Olist, a Brazilian marketplace, 2016 to 2018. Every number on this page comes from those orders.</p>
-  <div class="kpis" id="kpis"></div>
-  <p class="rec"><b>Recommendation:</b> fund a peak-season carrier plan first, starting with the São Paulo → Rio lane, and enforce seller handover deadlines alongside it. Don't pad delivery promises across the board.</p>
-
-  <h2>A late order is a bad review waiting to happen</h2>
-  <p class="sub">Share of orders rated 1 or 2 stars, grouped by when the order arrived compared with the date promised at checkout.</p>
-  <div class="panel" id="p1"><svg id="buckets" width="100%" viewBox="0 0 980 330" role="img" aria-label="Bad review rate by arrival versus promise"></svg><div class="tip" id="t1"></div></div>
-  <div class="grid2" style="margin-top:14px">
-    <div class="panel"><b>But customers still come back</b><p class="sub" style="margin:6px 0 4px" id="repeatText"></p></div>
-    <div class="panel"><b>The delay happens with the carrier</b><table id="stages" style="margin:6px 0 8px"></table></div>
+  <div class="hud panel clock" aria-live="off">
+    <div class="lab" id="mode">REPLAY · REAL ORDERS</div>
+    <div class="m" id="mon">2017-01</div>
+    <div class="ev" id="ev"></div>
+    <div class="ctr">
+      <div><b id="c-o">0</b><span>orders delivered</span></div>
+      <div class="r"><b id="c-l">0</b><span>arrived late</span></div>
+      <div><b id="c-p">0.0%</b><span>late rate this month</span></div>
+      <div class="r"><b id="c-b">0</b><span>expected 1-2★ reviews from late orders</span></div>
+    </div>
+    <div class="meter"><i id="prog"></i></div>
+    <div class="speed" id="speed"><span style="color:var(--dim)">SPEED</span><button data-s="1" aria-pressed="true">1x</button><button data-s="2.5" aria-pressed="false">3x</button><button id="skipb">SKIP ▸▸</button></div>
   </div>
+  <div class="hud panel board">
+    <h3>LATE RATE BY STATE · LIVE</h3>
+    <div id="rows"></div>
+    <div class="legend2"><i style="background:#39ff88"></i>on time <i style="background:#ff3b30;margin-left:10px"></i>late · <span id="spct"></span></div>
+  </div>
+  <div class="hud panel ops" id="ops">
+    <h2 id="ops-h">Board meeting. <em>6.8%</em> of orders were late, and they caused <em>32.5%</em> of all 1-2★ reviews.</h2>
+    <p class="s">You can fund one fix. Each one is sized on the real orders. Pick one and the 20 months replay with it.</p>
+    <div class="fixes" id="fixes"></div>
+    <div class="res" id="res"><div class="big" id="r-big"></div><p id="r-txt"></p><div class="grade" id="r-g"></div></div>
+  </div>
+  <div class="intro" id="intro"><div>
+    <div class="k">STRATEGY &amp; OPS CASE · 96,470 REAL OLIST ORDERS · BRAZIL 2016-2018</div>
+    <h1>You run the night shift.<span>Stop the 1★ storm.</span></h1>
+    <p>Replay 20 months of real deliveries across Brazil. Green orders arrive on time. Red ones arrive late and turn into angry reviews. Then you get one fix to fund.</p>
+    <button class="go" id="go">START SHIFT ▸</button>
+    <a class="skip" href="#story">or skip to the findings ↓</a>
+  </div></div>
+</section>
 
-  <h2>Lateness came in waves</h2>
-  <p class="sub">Late rate by month of purchase. Pick a destination state to compare it with the rest of the country. Hover to read the values.</p>
-  <div class="row">Destination state <select id="stateSel"></select><span class="legend"><span><span class="sw" style="background:var(--orange)"></span><span id="legA">Rio de Janeiro</span></span><span><span class="sw" style="background:var(--blue)"></span>All other states</span></span></div>
-  <div class="panel" id="p2"><svg id="months" width="100%" viewBox="0 0 980 340" role="img" aria-label="Monthly late rate, chosen state versus the rest"></svg><div class="tip" id="t2"></div></div>
+<main class="story" id="story">
+  <section class="beat">
+    <div class="k rv">01 · THE PARADOX</div>
+    <h2 class="rv">Late orders are small. <span class="r">Their damage isn't.</span></h2>
+    <div class="waf2 rv">
+      <div><h3><b id="w1n"></b> of orders arrived late</h3><div class="wf" id="w1"></div></div>
+      <div><h3><b id="w2n"></b> of all 1-2★ reviews came from them</h3><div class="wf" id="w2"></div></div>
+    </div>
+  </section>
+  <section class="beat">
+    <div class="k rv">02 · THE CLIFF</div>
+    <h2 class="rv">Early or on time: fine. <span class="r">A few days late: reviews fall off a cliff.</span></h2>
+    <p class="rv">Share of orders that got a 1-2★ review, by when they arrived against the promised date.</p>
+    <div class="bk" id="bk"></div>
+  </section>
+  <section class="beat">
+    <div class="k rv">03 · WHERE THE TIME GOES</div>
+    <h2 class="rv">It's not the sellers. <em>It's the road.</em></h2>
+    <p class="rv">Median days in each stage. Sellers are a little slower on late orders, but carrier transit is almost four times longer.</p>
+    <div class="stg" id="stg"></div>
+  </section>
+  <section class="beat end">
+    <div class="k rv">04 · THE CALL</div>
+    <h2 class="rv">Plan carrier capacity for the <em>peak months.</em></h2>
+    <p class="rv">Three months (Nov 2017, Feb and Mar 2018) brought down to a typical month's late rate would remove about a third of all late orders. Making sellers hand over on time adds another fifth. Padding promise dates works on paper, but it hides the problem behind 6.7 extra days at checkout.</p>
+    <div class="ctas rv"><a class="p" href="#stage">Play again ↑</a><a href="evidence.html">Full analysis &amp; charts</a><a href="https://github.com/piku020505/olist-late-deliveries/blob/main/memo.md">Read the memo</a><a href="https://github.com/piku020505/olist-late-deliveries">Code &amp; data</a></div>
+    <p class="fine rv">Data: Olist public e-commerce dataset (Brazil, Sep 2016 to Aug 2018), delivered orders only. The replay shows the 20 months with enough volume. Dots are scaled (one dot ≈ 25 orders); counters are exact. "Expected 1-2★ reviews" applies the observed rate for late orders (62.4%). Fix sizes are upper bounds that assume a rescued order gets reviewed like an on-time one. Map positions are state capitals.</p>
+  </section>
+</main>
+<footer>Night Shift · built by Pravin Kumar Mahato · data: Olist (public, Hugging Face) · map: Natural Earth via world-atlas · 3D: three.js</footer>
 
-  <h2>Size the fixes yourself</h2>
-  <p class="sub">Move the sliders to set how well each fix works. The results count the late orders it would have prevented in the real 2016-2018 data. "Bad reviews avoided" assumes a fixed order gets reviewed like an on-time one, so it's an upper bound. The fixes overlap, so don't add them up.</p>
-  <div class="sim" id="sim"></div>
-
-  <h2>What I'd do next quarter</h2>
-  <ol>
-    <li><b>Peak playbook.</b> Agree surge capacity and a backup carrier for São Paulo → Rio and the São Paulo → Northeast lanes before November. Track the weekly late rate by destination so a lane that starts breaking gets caught within days.</li>
-    <li><b>Enforce handover deadlines.</b> Flag sellers who keep missing them and nudge them first. It's cheap and doesn't depend on carriers.</li>
-    <li><b>Get ahead of the review.</b> About two thirds of written 1 and 2 star reviews mention delivery. A proactive message when an order slips past its date costs very little.</li>
-  </ol>
-  <h2>Limits</h2>
-  <ul>
-    <li>Orders that never arrived (about 3%) are left out, so the real damage is somewhat higher.</li>
-    <li>The data doesn't say why the waves happened. That needs carrier-side data.</li>
-    <li>There's no checkout data, so the conversion cost of longer promise dates can't be measured here.</li>
-  </ul>
-  <footer>Data: Olist Brazilian E-Commerce public dataset (Kaggle). Code, memo and every table: <a href="https://github.com/piku020505/olist-late-deliveries">github.com/piku020505/olist-late-deliveries</a>. By Pravin Kumar Mahato.
-    <p class="more-cases" style="margin-top:10px">More cases: <a href="https://piku020505.github.io/bangalore-kitchen-gap/">Where to open one delivery kitchen in Bangalore</a> <span style="opacity:.7">(Founder's office)</span> · <a href="https://piku020505.github.io/instacart-habits/">Turning early grocery orders into a weekly habit</a> <span style="opacity:.7">(Growth & CRM)</span> · <a href="https://piku020505.github.io/noisefit-review-roadmap/">From app reviews to a roadmap: NoiseFit</a> <span style="opacity:.7">(Product)</span></p>
-  </footer>
-</div>
+<script>const D = {"summary":{"delivered_orders":96470,"first_purchase":"2016-09-15","last_purchase":"2018-08-29","late_orders":6534,"late_pct":6.77,"late_item_value_brl":985924.34,"median_promised_days":23.23,"median_actual_days":10.22,"late_avg_score":2.27,"ontime_avg_score":4.29,"late_bad_pct":62.42,"ontime_bad_pct":9.27,"bad_reviews":12272,"bad_reviews_from_late_pct":32.46,"bad_reviews_with_text":9234,"bad_text_mentions_delivery_pct":64.91,"repeat_diff_pp":-0.5,"repeat_diff_low_pp":-1.04,"repeat_diff_high_pp":0.03,"late_orders_with_missed_handover_pct":27.76,"sellers_total":2960,"sellers_for_half_of_late":98},"buckets":[{"arrival":"15+ days early","orders":34771,"avg_score":4.32,"bad_review_pct":9.04},{"arrival":"8-14 days early","orders":36158,"avg_score":4.31,"bad_review_pct":8.9},{"arrival":"1-7 days early","orders":17234,"avg_score":4.2,"bad_review_pct":10.24},{"arrival":"On the day","orders":1280,"avg_score":4.03,"bad_review_pct":12.42},{"arrival":"1-3 days late","orders":1852,"avg_score":3.29,"bad_review_pct":32.13},{"arrival":"4-7 days late","orders":1748,"avg_score":2.1,"bad_review_pct":67.68},{"arrival":"8-14 days late","orders":1446,"avg_score":1.67,"bad_review_pct":80.15},{"arrival":"15+ days late","orders":1335,"avg_score":1.72,"bad_review_pct":78.35}],"months":["2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08"],"monthState":[["2017-01","AC",2,0],["2017-01","AL",2,0],["2017-01","BA",24,1],["2017-01","CE",8,1],["2017-01","DF",13,2],["2017-01","ES",9,1],["2017-01","GO",18,0],["2017-01","MA",6,1],["2017-01","MG",102,0],["2017-01","MS",1,0],["2017-01","MT",9,0],["2017-01","PA",10,0],["2017-01","PB",2,0],["2017-01","PE",9,1],["2017-01","PI",7,0],["2017-01","PR",62,2],["2017-01","RJ",91,3],["2017-01","RN",5,0],["2017-01","RO",3,0],["2017-01","RS",52,1],["2017-01","SC",26,1],["2017-01","SE",4,0],["2017-01","SP",283,8],["2017-01","TO",2,0],["2017-02","AC",3,0],["2017-02","AL",12,1],["2017-02","AM",8,0],["2017-02","AP",2,0],["2017-02","BA",58,5],["2017-02","CE",13,1],["2017-02","DF",21,0],["2017-02","ES",31,2],["2017-02","GO",24,1],["2017-02","MA",11,0],["2017-02","MG",241,2],["2017-02","MS",11,0],["2017-02","MT",17,0],["2017-02","PA",24,0],["2017-02","PB",11,1],["2017-02","PE",20,1],["2017-02","PI",10,0],["2017-02","PR",110,3],["2017-02","RJ",230,8],["2017-02","RN",8,0],["2017-02","RO",9,0],["2017-02","RR",2,0],["2017-02","RS",100,3],["2017-02","SC",57,3],["2017-02","SE",12,0],["2017-02","SP",601,18],["2017-02","TO",7,0],["2017-03","AC",2,0],["2017-03","AL",10,2],["2017-03","AM",5,0],["2017-03","AP",3,2],["2017-03","BA",87,7],["2017-03","CE",26,8],["2017-03","DF",54,0],["2017-03","ES",47,0],["2017-03","GO",47,0],["2017-03","MA",22,4],["2017-03","MG",343,8],["2017-03","MS",19,0],["2017-03","MT",16,4],["2017-03","PA",35,3],["2017-03","PB",16,1],["2017-03","PE",36,1],["2017-03","PI",13,3],["2017-03","PR",121,5],["2017-03","RJ",370,16],["2017-03","RN",13,3],["2017-03","RO",16,2],["2017-03","RR",2,1],["2017-03","RS",144,2],["2017-03","SC",104,19],["2017-03","SE",22,3],["2017-03","SP",966,22],["2017-03","TO",7,0],["2017-04","AC",5,0],["2017-04","AL",21,8],["2017-04","AM",13,0],["2017-04","BA",84,12],["2017-04","CE",42,5],["2017-04","DF",34,0],["2017-04","ES",45,2],["2017-04","GO",38,3],["2017-04","MA",25,1],["2017-04","MG",266,7],["2017-04","MS",15,1],["2017-04","MT",25,2],["2017-04","PA",36,0],["2017-04","PB",20,3],["2017-04","PE",36,3],["2017-04","PI",11,0],["2017-04","PR",112,3],["2017-04","RJ",325,21],["2017-04","RN",10,0],["2017-04","RO",7,1],["2017-04","RR",2,0],["2017-04","RS",132,3],["2017-04","SC",100,9],["2017-04","SE",13,4],["2017-04","SP",873,61],["2017-04","TO",13,2],["2017-05","AC",8,0],["2017-05","AL",26,2],["2017-05","AM",8,1],["2017-05","AP",4,0],["2017-05","BA",119,4],["2017-05","CE",62,1],["2017-05","DF",60,0],["2017-05","ES",90,3],["2017-05","GO",83,3],["2017-05","MA",31,0],["2017-05","MG",412,7],["2017-05","MS",26,0],["2017-05","MT",37,1],["2017-05","PA",35,1],["2017-05","PB",17,1],["2017-05","PE",63,1],["2017-05","PI",23,0],["2017-05","PR",206,2],["2017-05","RJ",466,13],["2017-05","RN",17,0],["2017-05","RO",8,0],["2017-05","RR",2,0],["2017-05","RS",205,1],["2017-05","SC",146,7],["2017-05","SE",11,0],["2017-05","SP",1363,58],["2017-05","TO",17,0],["2017-06","AC",4,0],["2017-06","AL",10,3],["2017-06","AM",1,0],["2017-06","AP",2,0],["2017-06","BA",103,8],["2017-06","CE",44,0],["2017-06","DF",69,1],["2017-06","ES",79,5],["2017-06","GO",73,3],["2017-06","MA",15,0],["2017-06","MG",356,5],["2017-06","MS",27,0],["2017-06","MT",24,1],["2017-06","PA",36,2],["2017-06","PB",22,2],["2017-06","PE",41,2],["2017-06","PI",14,0],["2017-06","PR",167,2],["2017-06","RJ",399,13],["2017-06","RN",12,1],["2017-06","RO",10,0],["2017-06","RR",3,0],["2017-06","RS",215,1],["2017-06","SC",109,4],["2017-06","SE",8,0],["2017-06","SP",1284,42],["2017-06","TO",8,0],["2017-07","AC",5,0],["2017-07","AL",15,7],["2017-07","AM",5,0],["2017-07","AP",1,0],["2017-07","BA",144,7],["2017-07","CE",53,0],["2017-07","DF",75,0],["2017-07","ES",81,3],["2017-07","GO",77,3],["2017-07","MA",37,0],["2017-07","MG",435,4],["2017-07","MS",24,0],["2017-07","MT",37,0],["2017-07","PA",36,3],["2017-07","PB",26,5],["2017-07","PE",70,13],["2017-07","PI",20,1],["2017-07","PR",195,1],["2017-07","RJ",547,17],["2017-07","RN",27,3],["2017-07","RO",10,0],["2017-07","RR",1,0],["2017-07","RS",242,6],["2017-07","SC",152,7],["2017-07","SE",13,0],["2017-07","SP",1543,28],["2017-07","TO",1,0],["2017-08","AC",4,0],["2017-08","AL",17,3],["2017-08","AM",5,0],["2017-08","AP",3,0],["2017-08","BA",152,5],["2017-08","CE",73,1],["2017-08","DF",83,1],["2017-08","ES",94,4],["2017-08","GO",89,2],["2017-08","MA",38,2],["2017-08","MG",459,11],["2017-08","MS",24,0],["2017-08","MT",38,0],["2017-08","PA",57,0],["2017-08","PB",16,1],["2017-08","PE",83,12],["2017-08","PI",20,0],["2017-08","PR",220,0],["2017-08","RJ",537,16],["2017-08","RN",20,2],["2017-08","RO",14,0],["2017-08","RS",296,22],["2017-08","SC",152,4],["2017-08","SE",19,2],["2017-08","SP",1665,34],["2017-08","TO",15,0],["2017-09","AC",5,1],["2017-09","AL",19,8],["2017-09","AM",9,0],["2017-09","AP",2,0],["2017-09","BA",167,28],["2017-09","CE",74,2],["2017-09","DF",94,7],["2017-09","ES",93,4],["2017-09","GO",84,2],["2017-09","MA",41,3],["2017-09","MG",493,5],["2017-09","MS",32,0],["2017-09","MT",34,2],["2017-09","PA",41,5],["2017-09","PB",25,7],["2017-09","PE",74,6],["2017-09","PI",22,1],["2017-09","PR",176,1],["2017-09","RJ",591,30],["2017-09","RN",23,3],["2017-09","RO",16,0],["2017-09","RR",1,0],["2017-09","RS",273,5],["2017-09","SC",153,11],["2017-09","SE",16,2],["2017-09","SP",1576,49],["2017-09","TO",16,0],["2017-10","AC",5,0],["2017-10","AL",28,2],["2017-10","AM",3,0],["2017-10","AP",3,0],["2017-10","BA",158,16],["2017-10","CE",63,3],["2017-10","DF",92,3],["2017-10","ES",100,5],["2017-10","GO",106,2],["2017-10","MA",48,12],["2017-10","MG",542,5],["2017-10","MS",33,2],["2017-10","MT",50,1],["2017-10","PA",52,3],["2017-10","PB",28,0],["2017-10","PE",77,5],["2017-10","PI",23,0],["2017-10","PR",198,6],["2017-10","RJ",654,45],["2017-10","RN",23,1],["2017-10","RO",13,0],["2017-10","RR",3,1],["2017-10","RS",244,5],["2017-10","SC",174,8],["2017-10","SE",22,6],["2017-10","SP",1723,56],["2017-10","TO",13,0],["2017-11","AC",5,1],["2017-11","AL",26,5],["2017-11","AM",10,0],["2017-11","AP",4,0],["2017-11","BA",243,36],["2017-11","CE",103,27],["2017-11","DF",157,18],["2017-11","ES",168,34],["2017-11","GO",153,20],["2017-11","MA",53,28],["2017-11","MG",922,66],["2017-11","MS",44,4],["2017-11","MT",73,9],["2017-11","PA",69,10],["2017-11","PB",27,5],["2017-11","PE",125,15],["2017-11","PI",31,15],["2017-11","PR",365,32],["2017-11","RJ",1012,263],["2017-11","RN",41,8],["2017-11","RO",17,0],["2017-11","RR",2,1],["2017-11","RS",409,52],["2017-11","SC",288,43],["2017-11","SE",26,7],["2017-11","SP",2898,202],["2017-11","TO",17,3],["2017-12","AC",5,0],["2017-12","AL",12,0],["2017-12","AM",6,0],["2017-12","AP",4,0],["2017-12","BA",188,24],["2017-12","CE",79,6],["2017-12","DF",129,6],["2017-12","ES",108,7],["2017-12","GO",125,9],["2017-12","MA",40,5],["2017-12","MG",669,23],["2017-12","MS",34,2],["2017-12","MT",49,5],["2017-12","PA",58,4],["2017-12","PB",37,4],["2017-12","PE",101,8],["2017-12","PI",23,3],["2017-12","PR",260,13],["2017-12","RJ",746,179],["2017-12","RN",30,2],["2017-12","RO",11,0],["2017-12","RS",278,28],["2017-12","SC",192,8],["2017-12","SE",20,3],["2017-12","SP",2295,72],["2017-12","TO",14,0],["2018-01","AC",6,0],["2018-01","AL",36,12],["2018-01","AM",12,0],["2018-01","AP",11,0],["2018-01","BA",228,15],["2018-01","CE",77,9],["2018-01","DF",135,4],["2018-01","ES",145,14],["2018-01","GO",144,7],["2018-01","MA",55,4],["2018-01","MG",846,26],["2018-01","MS",70,3],["2018-01","MT",83,3],["2018-01","PA",69,6],["2018-01","PB",31,4],["2018-01","PE",102,8],["2018-01","PI",47,5],["2018-01","PR",371,6],["2018-01","RJ",850,111],["2018-01","RN",42,1],["2018-01","RO",20,1],["2018-01","RR",1,0],["2018-01","RS",367,30],["2018-01","SC",311,31],["2018-01","SE",19,1],["2018-01","SP",2975,102],["2018-01","TO",16,0],["2018-02","AC",3,0],["2018-02","AL",27,10],["2018-02","AM",8,1],["2018-02","AP",2,0],["2018-02","BA",208,40],["2018-02","CE",84,33],["2018-02","DF",170,20],["2018-02","ES",149,18],["2018-02","GO",146,23],["2018-02","MA",55,18],["2018-02","MG",790,66],["2018-02","MS",64,13],["2018-02","MT",67,8],["2018-02","PA",57,7],["2018-02","PB",35,3],["2018-02","PE",121,14],["2018-02","PI",32,7],["2018-02","PR",335,30],["2018-02","RJ",879,299],["2018-02","RN",23,2],["2018-02","RO",13,0],["2018-02","RR",3,1],["2018-02","RS",363,48],["2018-02","SC",254,61],["2018-02","SE",15,2],["2018-02","SP",2632,193],["2018-02","TO",20,9],["2018-03","AC",2,0],["2018-03","AL",27,9],["2018-03","AM",8,2],["2018-03","AP",5,0],["2018-03","BA",235,74],["2018-03","CE",93,47],["2018-03","DF",147,27],["2018-03","ES",133,55],["2018-03","GO",141,28],["2018-03","MA",49,25],["2018-03","MG",856,175],["2018-03","MS",57,23],["2018-03","MT",52,13],["2018-03","PA",67,34],["2018-03","PB",39,5],["2018-03","PE",107,22],["2018-03","PI",34,10],["2018-03","PR",369,49],["2018-03","RJ",864,298],["2018-03","RN",38,7],["2018-03","RO",13,3],["2018-03","RR",5,0],["2018-03","RS",407,78],["2018-03","SC",247,48],["2018-03","SE",17,11],["2018-03","SP",2971,280],["2018-03","TO",20,5],["2018-04","AC",4,1],["2018-04","AL",27,7],["2018-04","AM",6,0],["2018-04","AP",5,0],["2018-04","BA",216,40],["2018-04","CE",96,23],["2018-04","DF",146,3],["2018-04","ES",140,22],["2018-04","GO",132,6],["2018-04","MA",46,6],["2018-04","MG",778,19],["2018-04","MS",43,3],["2018-04","MT",64,1],["2018-04","PA",66,20],["2018-04","PB",28,6],["2018-04","PE",110,15],["2018-04","PI",34,4],["2018-04","PR",381,5],["2018-04","RJ",807,39],["2018-04","RN",32,10],["2018-04","RO",11,0],["2018-04","RR",2,1],["2018-04","RS",345,12],["2018-04","SC",245,5],["2018-04","SE",13,6],["2018-04","SP",3002,51],["2018-04","TO",19,1],["2018-05","AC",2,0],["2018-05","AL",19,2],["2018-05","AM",9,0],["2018-05","AP",6,0],["2018-05","BA",237,47],["2018-05","CE",72,8],["2018-05","DF",140,13],["2018-05","ES",132,21],["2018-05","GO",136,7],["2018-05","MA",32,2],["2018-05","MG",751,69],["2018-05","MS",44,4],["2018-05","MT",66,2],["2018-05","PA",40,5],["2018-05","PB",29,1],["2018-05","PE",102,12],["2018-05","PI",30,6],["2018-05","PR",308,23],["2018-05","RJ",816,56],["2018-05","RN",22,1],["2018-05","RO",17,0],["2018-05","RR",1,0],["2018-05","RS",350,10],["2018-05","SC",226,12],["2018-05","SE",8,2],["2018-05","SP",3138,136],["2018-05","TO",16,4],["2018-06","AC",3,0],["2018-06","AL",24,0],["2018-06","AM",7,0],["2018-06","AP",2,0],["2018-06","BA",198,11],["2018-06","CE",72,0],["2018-06","DF",147,1],["2018-06","ES",123,5],["2018-06","GO",105,1],["2018-06","MA",41,5],["2018-06","MG",714,1],["2018-06","MS",49,1],["2018-06","MT",58,1],["2018-06","PA",54,0],["2018-06","PB",28,1],["2018-06","PE",91,2],["2018-06","PI",29,9],["2018-06","PR",306,0],["2018-06","RJ",707,9],["2018-06","RN",35,0],["2018-06","RO",11,0],["2018-06","RR",5,0],["2018-06","RS",304,4],["2018-06","SC",205,0],["2018-06","SE",25,0],["2018-06","SP",2735,20],["2018-06","TO",18,0],["2018-07","AC",4,0],["2018-07","AL",22,4],["2018-07","AM",18,0],["2018-07","AP",6,0],["2018-07","BA",245,15],["2018-07","CE",84,1],["2018-07","DF",165,7],["2018-07","ES",122,9],["2018-07","GO",112,5],["2018-07","MA",39,7],["2018-07","MG",644,8],["2018-07","MS",49,2],["2018-07","MT",47,0],["2018-07","PA",57,3],["2018-07","PB",51,2],["2018-07","PE",136,8],["2018-07","PI",32,2],["2018-07","PR",314,6],["2018-07","RJ",696,17],["2018-07","RN",29,0],["2018-07","RO",16,0],["2018-07","RR",5,0],["2018-07","RS",308,5],["2018-07","SC",195,4],["2018-07","SE",26,2],["2018-07","SP",2712,100],["2018-07","TO",22,1],["2018-08","AC",3,0],["2018-08","AL",16,0],["2018-08","AM",4,0],["2018-08","AP",2,0],["2018-08","BA",159,1],["2018-08","CE",55,0],["2018-08","DF",143,5],["2018-08","ES",103,0],["2018-08","GO",117,3],["2018-08","MA",29,2],["2018-08","MG",700,12],["2018-08","MS",35,10],["2018-08","MT",39,0],["2018-08","PA",43,0],["2018-08","PB",28,2],["2018-08","PE",83,4],["2018-08","PI",20,0],["2018-08","PR",327,10],["2018-08","RJ",723,42],["2018-08","RN",20,0],["2018-08","RO",8,0],["2018-08","RS",293,9],["2018-08","SC",201,6],["2018-08","SE",23,0],["2018-08","SP",3164,285],["2018-08","TO",13,2]],"states":{"AC":"Acre","AL":"Alagoas","AM":"Amazonas","AP":"Amap\u00e1","BA":"Bahia","CE":"Cear\u00e1","DF":"Distrito Federal","ES":"Esp\u00edrito Santo","GO":"Goi\u00e1s","MA":"Maranh\u00e3o","MG":"Minas Gerais","MS":"Mato Grosso do Sul","MT":"Mato Grosso","PA":"Par\u00e1","PB":"Para\u00edba","PE":"Pernambuco","PI":"Piau\u00ed","PR":"Paran\u00e1","RJ":"Rio de Janeiro","RN":"Rio Grande do Norte","RO":"Rond\u00f4nia","RR":"Roraima","RS":"Rio Grande do Sul","SC":"Santa Catarina","SE":"Sergipe","SP":"S\u00e3o Paulo","TO":"Tocantins"},"stateTotals":[{"customer_state":"SP","orders":40494,"late":1820,"late_pct":4.49},{"customer_state":"RJ","orders":12350,"late":1495,"late_pct":12.1},{"customer_state":"MG","orders":11354,"late":519,"late_pct":4.57},{"customer_state":"BA","orders":3256,"late":396,"late_pct":12.16},{"customer_state":"RS","orders":5344,"late":325,"late_pct":6.08},{"customer_state":"SC","orders":3546,"late":291,"late_pct":8.21},{"customer_state":"ES","orders":1995,"late":214,"late_pct":10.73},{"customer_state":"PR","orders":4923,"late":199,"late_pct":4.04},{"customer_state":"CE","orders":1279,"late":176,"late_pct":13.76},{"customer_state":"PE","orders":1593,"late":153,"late_pct":9.6},{"customer_state":"GO","orders":1957,"late":128,"late_pct":6.54},{"customer_state":"MA","orders":717,"late":125,"late_pct":17.43},{"customer_state":"DF","orders":2080,"late":118,"late_pct":5.67},{"customer_state":"PA","orders":946,"late":106,"late_pct":11.2},{"customer_state":"AL","orders":397,"late":85,"late_pct":21.41},{"customer_state":"MS","orders":701,"late":68,"late_pct":9.7},{"customer_state":"PI","orders":476,"late":66,"late_pct":13.87},{"customer_state":"PB","orders":517,"late":54,"late_pct":10.44},{"customer_state":"MT","orders":886,"late":53,"late_pct":5.98},{"customer_state":"SE","orders":335,"late":51,"late_pct":15.22},{"customer_state":"RN","orders":474,"late":44,"late_pct":9.28},{"customer_state":"TO","orders":274,"late":27,"late_pct":9.85},{"customer_state":"RO","orders":243,"late":7,"late_pct":2.88},{"customer_state":"RR","orders":41,"late":5,"late_pct":12.2},{"customer_state":"AM","orders":145,"late":4,"late_pct":2.76},{"customer_state":"AC","orders":80,"late":3,"late_pct":3.75},{"customer_state":"AP","orders":67,"late":2,"late_pct":2.98}],"peak_target":4.4435,"lane":{"orders":8158,"late":1152},"net_late_pct":6.7730900798175595,"handover":{"missed_orders":8711,"missed_late_pct":20.824245207209273,"ok_late_pct":5.378365751660798},"fixes":[{"fix":"Make sellers hand over by the deadline","what_changes":"8,711 orders were handed to the carrier after the seller's deadline; 21% of them arrived late vs 5% otherwise","late_orders_avoided":1345.5,"share_of_late_pct":20.6,"bad_reviews_avoided_up_to":715.2},{"fix":"Fix the S\u00e3o Paulo \u2192 Rio lane","what_changes":"8,158 orders, 14.1% late; brought down to the network rate of 6.8%","late_orders_avoided":599.5,"share_of_late_pct":9.2,"bad_reviews_avoided_up_to":318.6},{"fix":"Pad promise dates on slow routes (not recommended)","what_changes":"18 routes with 24,674 orders; needs 6.7 extra promised days on average, 10 on S\u00e3o Paulo \u2192 Rio","late_orders_avoided":1357.0,"share_of_late_pct":20.8,"bad_reviews_avoided_up_to":721.3},{"fix":"Plan carrier capacity for peak months","what_changes":"The three worst months (2018-03, 2018-02, 2017-11) brought down to the typical month's late rate of 4.4%","late_orders_avoided":2231.7,"share_of_late_pct":34.2,"bad_reviews_avoided_up_to":1186.2}],"stages":[{"late":"On-time orders","handling_days":1.8,"transit_days":7.0,"promised_days":23.3,"actual_days":9.8},{"late":"Late orders","handling_days":3.0,"transit_days":26.2,"promised_days":22.5,"actual_days":31.2}],"repeat":[{"first_order":"On time","customers":52127,"repeat_pct":3.15,"low_pct":3.0,"high_pct":3.3},{"first_order":"Late","customers":3778,"repeat_pct":2.65,"low_pct":2.13,"high_pct":3.16}],"seller_sp_pct":70.9}; const BR = [[[-66.88,1.22],[-66.43,0.82],[-66.3,0.75],[-66.06,0.79],[-65.93,0.86],[-65.72,0.98],[-65.64,0.97],[-65.52,0.84],[-65.55,0.69],[-65.41,0.79],[-65.26,0.93],[-65.1,1.11],[-64.91,1.22],[-64.73,1.25],[-64.58,1.37],[-64.49,1.45],[-64.31,1.46],[-64.11,1.62],[-64.04,1.91],[-63.97,1.95],[-63.84,1.98],[-63.57,2.12],[-63.43,2.16],[-63.37,2.34],[-63.59,2.43],[-63.92,2.45],[-64.05,2.5],[-64.03,2.58],[-64.04,2.8],[-64.22,3.21],[-64.23,3.49],[-64.28,3.66],[-64.67,4.01],[-64.82,4.23],[-64.72,4.27],[-64.62,4.16],[-64.53,4.14],[-64.19,4.13],[-64.12,4.07],[-64.02,3.93],[-63.75,3.93],[-63.6,3.92],[-63.38,3.94],[-63.29,3.92],[-63.05,3.69],[-62.86,3.59],[-62.74,3.94],[-62.66,4.04],[-62.55,4.08],[-62.41,4.16],[-62.08,4.13],[-61.56,4.29],[-61.37,4.43],[-61.21,4.51],[-61.04,4.52],[-60.96,4.57],[-60.83,4.73],[-60.68,4.83],[-60.6,4.95],[-60.63,5.08],[-60.71,5.19],[-60.65,5.22],[-60.46,5.19],[-60.33,5.2],[-60.18,5.24],[-60.1,5.19],[-59.99,5.08],[-60.01,4.91],[-60.03,4.74],[-60.13,4.6],[-60.15,4.53],[-60.05,4.5],[-59.91,4.48],[-59.74,4.42],[-59.7,4.35],[-59.74,4.23],[-59.69,4.16],[-59.59,3.98],[-59.55,3.93],[-59.6,3.82],[-59.68,3.7],[-59.86,3.59],[-59.83,3.4],[-59.87,3.28],[-59.97,2.99],[-59.99,2.69],[-59.89,2.36],[-59.76,2.27],[-59.75,1.96],[-59.74,1.87],[-59.67,1.84],[-59.67,1.75],[-59.54,1.7],[-59.38,1.53],[-59.32,1.46],[-59.1,1.34],[-58.92,1.25],[-58.82,1.2],[-58.73,1.25],[-58.61,1.28],[-58.5,1.31],[-58.51,1.44],[-58.39,1.48],[-58.36,1.56],[-58.32,1.59],[-58.23,1.56],[-58.14,1.52],[-58.03,1.52],[-57.99,1.58],[-57.95,1.65],[-57.8,1.7],[-57.6,1.7],[-57.5,1.77],[-57.37,1.94],[-57.27,1.96],[-57.12,2.01],[-57.04,1.94],[-56.97,1.92],[-56.77,1.89],[-56.62,1.92],[-56.53,1.93],[-56.45,1.93],[-56.23,1.89],[-55.96,1.86],[-55.92,1.98],[-55.96,2.1],[-56.07,2.24],[-56.13,2.3],[-56.04,2.37],[-55.99,2.5],[-55.96,2.52],[-55.89,2.49],[-55.66,2.42],[-55.35,2.49],[-55.19,2.55],[-55.11,2.54],[-55.01,2.59],[-54.97,2.55],[-54.88,2.45],[-54.77,2.46],[-54.7,2.4],[-54.66,2.33],[-54.59,2.31],[-54.51,2.25],[-54.29,2.16],[-54.17,2.14],[-54.09,2.15],[-53.88,2.28],[-53.79,2.35],[-53.75,2.34],[-53.68,2.29],[-53.51,2.25],[-53.37,2.32],[-53.29,2.3],[-53.23,2.21],[-53.08,2.2],[-52.97,2.18],[-52.87,2.27],[-52.7,2.36],[-52.58,2.53],[-52.56,2.65],[-52.42,2.9],[-52.36,3.05],[-52.33,3.18],[-52.23,3.27],[-52.12,3.45],[-51.99,3.7],[-51.93,3.78],[-51.83,3.87],[-51.77,3.99],[-51.65,4.06],[-51.55,4.31],[-51.33,4.22],[-51.08,3.67],[-50.99,3.08],[-50.82,2.57],[-50.74,2.38],[-50.68,2.18],[-50.66,2.13],[-50.58,2],[-50.46,1.83],[-50.19,1.79],[-49.96,1.66],[-49.91,1.27],[-49.94,1.12],[-50.07,1.01],[-50.34,0.75],[-50.58,0.42],[-50.82,0.17],[-50.97,0.13],[-51.28,-0.08],[-51.4,-0.39],[-51.55,-0.55],[-51.72,-0.86],[-51.82,-1.12],[-51.94,-1.32],[-52.02,-1.4],[-52.56,-1.51],[-52.31,-1.56],[-51.95,-1.59],[-51.53,-1.35],[-51.2,-1.14],[-50.99,-0.99],[-50.84,-1],[-50.92,-1.12],[-50.85,-1.23],[-50.82,-1.38],[-50.68,-1.64],[-50.69,-1.76],[-50.59,-1.85],[-50.26,-1.92],[-50.12,-1.86],[-49.9,-1.87],[-49.59,-1.87],[-49.4,-1.97],[-49.51,-2.28],[-49.6,-2.58],[-49.57,-2.63],[-49.46,-2.5],[-49.21,-1.92],[-48.99,-1.83],[-48.6,-1.49],[-48.46,-1.61],[-48.35,-1.48],[-48.47,-1.39],[-48.41,-1.23],[-48.31,-1.04],[-48.27,-0.9],[-48.13,-0.79],[-48.07,-0.71],[-47.96,-0.77],[-47.81,-0.66],[-47.73,-0.71],[-47.65,-0.72],[-47.47,-0.75],[-47.43,-0.72],[-47.44,-0.65],[-47.27,-0.65],[-47.13,-0.75],[-46.94,-0.74],[-46.81,-0.78],[-46.64,-0.92],[-46.52,-1],[-46.32,-1.04],[-46.22,-1.1],[-46.05,-1.1],[-45.78,-1.25],[-45.56,-1.33],[-45.35,-1.57],[-45.28,-1.7],[-45.18,-1.51],[-45.03,-1.51],[-44.83,-1.67],[-44.72,-1.73],[-44.72,-1.79],[-44.59,-1.84],[-44.54,-2.05],[-44.62,-2.15],[-44.71,-2.24],[-44.7,-2.32],[-44.58,-2.23],[-44.44,-2.17],[-44.38,-2.37],[-44.52,-2.48],[-44.59,-2.57],[-44.64,-2.76],[-44.72,-3.2],[-44.44,-2.94],[-44.31,-2.54],[-44.18,-2.47],[-44.1,-2.56],[-44.19,-2.7],[-44.19,-2.81],[-43.93,-2.58],[-43.73,-2.52],[-43.44,-2.41],[-43.23,-2.39],[-42.83,-2.53],[-42.59,-2.66],[-42,-2.81],[-41.72,-2.81],[-41.48,-2.92],[-41.19,-2.89],[-40.47,-2.8],[-39.97,-2.86],[-39.61,-3.06],[-39.35,-3.2],[-38.9,-3.5],[-38.48,-3.72],[-38.27,-3.95],[-37.79,-4.4],[-37.3,-4.71],[-36.96,-4.94],[-36.75,-5.05],[-36.39,-5.08],[-35.98,-5.05],[-35.48,-5.17],[-35.24,-5.57],[-35.09,-6.18],[-34.93,-6.79],[-34.88,-7],[-34.81,-7.29],[-34.86,-7.53],[-34.85,-7.63],[-34.88,-7.75],[-34.84,-7.97],[-34.97,-8.41],[-35.34,-9.23],[-35.76,-9.7],[-35.89,-9.69],[-35.89,-9.85],[-36.22,-10.22],[-36.41,-10.49],[-36.77,-10.67],[-37.09,-11.05],[-37.18,-11.07],[-37.32,-11.38],[-37.36,-11.35],[-37.32,-11.27],[-37.36,-11.25],[-37.41,-11.5],[-37.69,-12.1],[-38.02,-12.59],[-38.4,-12.97],[-38.5,-12.96],[-38.66,-12.64],[-38.75,-12.75],[-38.85,-12.79],[-38.76,-12.91],[-38.84,-13.15],[-39.03,-13.36],[-39.09,-13.59],[-39.01,-13.58],[-39,-13.67],[-39.03,-13.99],[-39.01,-14.1],[-38.94,-14.03],[-39.01,-14.94],[-38.94,-15.56],[-38.88,-15.86],[-39.06,-16.5],[-39.16,-17.04],[-39.22,-17.32],[-39.16,-17.7],[-39.41,-17.92],[-39.65,-18.25],[-39.74,-18.85],[-39.73,-19.45],[-39.84,-19.65],[-40.14,-19.97],[-40.3,-20.29],[-40.39,-20.57],[-40.73,-20.85],[-40.83,-21.03],[-41.05,-21.5],[-41.02,-21.61],[-41,-22],[-41.58,-22.24],[-41.98,-22.58],[-41.99,-22.74],[-41.99,-22.85],[-42.12,-22.94],[-42.83,-22.97],[-43.02,-22.94],[-43.1,-22.85],[-43.09,-22.72],[-43.23,-22.75],[-43.24,-22.83],[-43.2,-22.94],[-43.37,-23],[-43.74,-23.07],[-43.97,-23.06],[-43.79,-23.05],[-43.7,-22.97],[-44.05,-22.94],[-44.37,-23],[-44.68,-23.11],[-44.62,-23.23],[-44.62,-23.32],[-44.95,-23.38],[-45.33,-23.6],[-45.43,-23.76],[-45.53,-23.81],[-45.84,-23.76],[-46.63,-24.11],[-47.14,-24.49],[-47.83,-24.95],[-47.91,-25],[-47.96,-25.07],[-47.93,-25.17],[-48.2,-25.42],[-48.18,-25.31],[-48.4,-25.27],[-48.43,-25.4],[-48.56,-25.45],[-48.73,-25.37],[-48.51,-25.52],[-48.4,-25.6],[-48.67,-25.84],[-48.61,-25.87],[-48.62,-26.18],[-48.71,-26.23],[-48.7,-26.35],[-48.66,-26.52],[-48.68,-26.7],[-48.6,-27.06],[-48.56,-27.2],[-48.57,-27.37],[-48.61,-27.83],[-48.65,-28.21],[-48.8,-28.44],[-49.02,-28.7],[-49.5,-29.08],[-50.04,-29.8],[-50.62,-30.9],[-50.92,-31.26],[-51.46,-31.7],[-51.92,-31.99],[-52.07,-32.06],[-52.06,-31.91],[-51.99,-31.82],[-51.84,-31.83],[-51.68,-31.78],[-51.27,-31.48],[-51.16,-31.27],[-51.1,-31.08],[-50.95,-31.05],[-50.94,-30.9],[-50.69,-30.7],[-50.69,-30.41],[-50.58,-30.44],[-50.56,-30.25],[-50.93,-30.37],[-51.04,-30.26],[-51.23,-30.12],[-51.3,-30.04],[-51.28,-30.24],[-51.19,-30.41],[-51.29,-30.59],[-51.32,-30.7],[-51.38,-30.85],[-51.49,-30.98],[-51.51,-31.11],[-51.93,-31.34],[-51.99,-31.49],[-52.12,-31.7],[-52.19,-31.97],[-52.13,-32.17],[-52.27,-32.32],[-52.51,-32.88],[-52.76,-33.27],[-53.37,-33.74],[-53.46,-33.71],[-53.53,-33.66],[-53.53,-33.5],[-53.51,-33.11],[-53.39,-33.01],[-53.21,-32.82],[-53.16,-32.68],[-53.36,-32.58],[-53.6,-32.4],[-53.7,-32.19],[-53.76,-32.06],[-53.88,-31.99],[-53.98,-31.93],[-54.22,-31.86],[-54.48,-31.62],[-54.59,-31.49],[-55.04,-31.28],[-55.17,-31.28],[-55.28,-31.18],[-55.35,-31.09],[-55.45,-30.96],[-55.6,-30.85],[-55.65,-30.89],[-55.71,-30.95],[-55.81,-31.04],[-55.95,-31.08],[-56.01,-31.06],[-56,-30.84],[-56.1,-30.71],[-56.41,-30.45],[-56.83,-30.11],[-57.03,-30.11],[-57.19,-30.26],[-57.38,-30.28],[-57.61,-30.19],[-57.4,-30.03],[-57.3,-29.86],[-57.09,-29.72],[-56.77,-29.42],[-56.64,-29.2],[-56.48,-29.09],[-56.32,-28.85],[-56.1,-28.65],[-56.02,-28.53],[-55.93,-28.47],[-55.91,-28.4],[-55.86,-28.35],[-55.73,-28.39],[-55.67,-28.34],[-55.74,-28.26],[-55.58,-28.12],[-55.41,-28.04],[-55.24,-27.9],[-55.06,-27.84],[-55.04,-27.77],[-54.91,-27.71],[-54.88,-27.6],[-54.78,-27.53],[-54.66,-27.53],[-54.55,-27.45],[-54.45,-27.45],[-54.26,-27.38],[-54.16,-27.25],[-54.04,-27.24],[-53.92,-27.16],[-53.76,-26.98],[-53.73,-26.81],[-53.74,-26.67],[-53.71,-26.35],[-53.67,-26.23],[-53.82,-25.96],[-53.89,-25.67],[-54.01,-25.58],[-54.12,-25.54],[-54.21,-25.53],[-54.33,-25.57],[-54.45,-25.62],[-54.54,-25.58],[-54.61,-25.43],[-54.44,-25.12],[-54.41,-24.87],[-54.28,-24.31],[-54.32,-24.13],[-54.24,-24.05],[-54.44,-23.9],[-54.63,-23.81],[-54.72,-23.85],[-54.93,-23.95],[-55.08,-24],[-55.29,-24],[-55.42,-23.95],[-55.44,-23.79],[-55.52,-23.63],[-55.54,-23.52],[-55.52,-23.42],[-55.55,-23.32],[-55.56,-23.15],[-55.62,-23.03],[-55.65,-22.89],[-55.63,-22.74],[-55.65,-22.62],[-55.75,-22.51],[-55.8,-22.35],[-55.91,-22.31],[-56.07,-22.28],[-56.25,-22.27],[-56.35,-22.18],[-56.45,-22.08],[-56.55,-22.14],[-56.63,-22.23],[-56.77,-22.26],[-56.94,-22.27],[-57.14,-22.22],[-57.33,-22.22],[-57.48,-22.19],[-57.64,-22.13],[-57.76,-22.11],[-57.88,-22.14],[-57.98,-22.05],[-57.96,-21.97],[-57.95,-21.85],[-57.93,-21.75],[-57.93,-21.65],[-57.94,-21.55],[-57.9,-21.42],[-57.89,-21.3],[-57.86,-21.21],[-57.83,-21],[-57.89,-20.9],[-57.88,-20.84],[-57.91,-20.78],[-57.92,-20.69],[-57.98,-20.66],[-58.01,-20.52],[-58.03,-20.42],[-58.09,-20.33],[-58.14,-20.24],[-58.09,-20.15],[-58.02,-20.06],[-57.89,-20.02],[-58.03,-19.83],[-58.07,-19.62],[-57.88,-19.23],[-57.78,-19.05],[-57.73,-18.97],[-57.78,-18.91],[-57.64,-18.48],[-57.55,-18.25],[-57.49,-18.22],[-57.59,-18.12],[-57.78,-17.67],[-57.83,-17.51],[-57.99,-17.51],[-58.35,-17.28],[-58.42,-17.08],[-58.48,-16.7],[-58.35,-16.49],[-58.34,-16.34],[-58.38,-16.28],[-58.5,-16.33],[-58.96,-16.31],[-59.83,-16.28],[-60.19,-16.13],[-60.22,-15.74],[-60.38,-15.32],[-60.58,-15.1],[-60.27,-15.09],[-60.34,-14.57],[-60.4,-14.33],[-60.48,-14.18],[-60.43,-14.1],[-60.42,-13.94],[-60.51,-13.79],[-60.72,-13.67],[-61.08,-13.49],[-61.41,-13.53],[-61.58,-13.52],[-61.88,-13.47],[-62.1,-13.24],[-62.17,-13.13],[-62.35,-13.13],[-62.69,-13],[-62.84,-12.95],[-63.02,-12.81],[-63.07,-12.67],[-63.18,-12.67],[-63.35,-12.68],[-63.54,-12.55],[-63.69,-12.48],[-63.94,-12.53],[-64.26,-12.48],[-64.48,-12.33],[-64.61,-12.2],[-64.78,-12.06],[-64.91,-12.01],[-65,-11.92],[-65.04,-11.83],[-65.12,-11.73],[-65.16,-11.77],[-65.19,-11.71],[-65.21,-11.58],[-65.32,-11.44],[-65.34,-11.31],[-65.39,-11.25],[-65.37,-11.11],[-65.34,-10.89],[-65.44,-10.59],[-65.44,-10.45],[-65.31,-10.25],[-65.32,-10.03],[-65.31,-9.87],[-65.4,-9.71],[-65.49,-9.73],[-65.64,-9.81],[-65.93,-9.79],[-66.4,-9.87],[-66.57,-9.9],[-67.11,-10.27],[-67.28,-10.32],[-67.42,-10.39],[-67.67,-10.6],[-67.79,-10.69],[-67.99,-10.67],[-68.16,-10.79],[-68.31,-10.97],[-68.5,-11.05],[-68.68,-11.11],[-68.77,-11.1],[-68.85,-11.01],[-69.23,-10.96],[-69.58,-10.95],[-69.84,-10.93],[-70.07,-10.98],[-70.29,-11.06],[-70.39,-11.06],[-70.53,-10.95],[-70.64,-11.01],[-70.64,-10.59],[-70.64,-10.18],[-70.64,-9.82],[-70.57,-9.71],[-70.59,-9.54],[-70.54,-9.44],[-70.64,-9.48],[-70.76,-9.57],[-70.88,-9.67],[-71.04,-9.82],[-71.24,-9.97],[-71.61,-10.01],[-72.14,-10.01],[-72.18,-9.91],[-72.26,-9.77],[-72.29,-9.63],[-72.38,-9.51],[-72.6,-9.45],[-73.01,-9.41],[-73.09,-9.27],[-72.97,-8.99],[-73.12,-8.81],[-73.3,-8.65],[-73.35,-8.51],[-73.4,-8.46],[-73.49,-8.39],[-73.55,-8.3],[-73.61,-8.19],[-73.64,-8.07],[-73.72,-7.98],[-73.77,-7.9],[-73.72,-7.83],[-73.77,-7.75],[-73.9,-7.66],[-73.98,-7.59],[-73.98,-7.54],[-73.95,-7.46],[-73.96,-7.38],[-73.89,-7.37],[-73.81,-7.34],[-73.72,-7.31],[-73.76,-7.17],[-73.81,-7.08],[-73.76,-6.91],[-73.5,-6.68],[-73.24,-6.56],[-73.14,-6.47],[-73.14,-6.34],[-73.2,-6.16],[-73.21,-6.03],[-73.07,-5.79],[-72.97,-5.59],[-72.92,-5.3],[-72.91,-5.16],[-72.83,-5.09],[-72.61,-5.01],[-72.35,-4.79],[-72.08,-4.64],[-71.94,-4.55],[-71.67,-4.49],[-71.44,-4.44],[-71.24,-4.39],[-70.97,-4.35],[-70.86,-4.23],[-70.72,-4.16],[-70.53,-4.17],[-70.34,-4.19],[-70.24,-4.3],[-70.13,-4.29],[-70,-4.33],[-69.96,-4.24],[-69.91,-4],[-69.8,-3.36],[-69.67,-2.67],[-69.55,-2.02],[-69.48,-1.62],[-69.42,-1.25],[-69.41,-1.15],[-69.45,-1.07],[-69.45,-1],[-69.52,-0.95],[-69.55,-0.88],[-69.58,-0.8],[-69.62,-0.72],[-69.59,-0.64],[-69.61,-0.55],[-69.67,-0.48],[-69.83,-0.38],[-70.04,-0.2],[-70.07,0.02],[-70.06,0.45],[-69.99,0.59],[-69.86,0.6],[-69.76,0.63],[-69.67,0.67],[-69.6,0.68],[-69.53,0.72],[-69.42,0.7],[-69.36,0.65],[-69.31,0.65],[-69.26,0.63],[-69.17,0.64],[-69.15,0.66],[-69.18,0.71],[-69.17,0.8],[-69.19,0.9],[-69.26,1.02],[-69.36,1.06],[-69.44,1.04],[-69.52,1.06],[-69.62,1.07],[-69.75,1.08],[-69.85,1.06],[-69.85,1.54],[-69.8,1.71],[-69.65,1.74],[-69.54,1.77],[-69.4,1.73],[-69.12,1.72],[-68.68,1.72],[-68.24,1.72],[-68.21,1.77],[-68.24,1.9],[-68.19,1.99],[-68.08,1.86],[-67.99,1.75],[-67.88,1.76],[-67.71,1.92],[-67.56,2.07],[-67.46,2.12],[-67.35,2.09],[-67.21,1.84],[-67.09,1.62],[-67.09,1.21],[-67.07,1.18]],[[-49.63,-0.23],[-49.4,-0.21],[-49.21,-0.16],[-48.79,-0.22],[-48.52,-0.25],[-48.39,-0.3],[-48.43,-0.44],[-48.5,-0.66],[-48.57,-0.69],[-48.55,-0.85],[-48.62,-0.99],[-48.73,-1.13],[-48.84,-1.23],[-48.8,-1.33],[-48.93,-1.48],[-49.04,-1.51],[-49.17,-1.41],[-49.2,-1.56],[-49.34,-1.59],[-49.51,-1.51],[-49.59,-1.71],[-49.75,-1.76],[-49.91,-1.76],[-50.07,-1.7],[-50.34,-1.76],[-50.51,-1.79],[-50.62,-1.64],[-50.72,-1.37],[-50.73,-1.13],[-50.6,-1.15],[-50.58,-1.1],[-50.71,-1.08],[-50.79,-0.91],[-50.77,-0.65],[-50.7,-0.53],[-50.69,-0.36],[-50.46,-0.16],[-49.63,-0.23]]];</script>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
 <script>
-const D = {"summary":{"delivered_orders":96470,"first_purchase":"2016-09-15","last_purchase":"2018-08-29","late_orders":6534,"late_pct":6.77,"late_item_value_brl":985924.34,"median_promised_days":23.23,"median_actual_days":10.22,"late_avg_score":2.27,"ontime_avg_score":4.29,"late_bad_pct":62.42,"ontime_bad_pct":9.27,"bad_reviews":12272,"bad_reviews_from_late_pct":32.46,"bad_reviews_with_text":9234,"bad_text_mentions_delivery_pct":64.91,"repeat_diff_pp":-0.5,"repeat_diff_low_pp":-1.04,"repeat_diff_high_pp":0.03,"late_orders_with_missed_handover_pct":27.76,"sellers_total":2960,"sellers_for_half_of_late":98},"buckets":[{"arrival":"15+ days early","orders":34771,"avg_score":4.32,"bad_review_pct":9.04},{"arrival":"8-14 days early","orders":36158,"avg_score":4.31,"bad_review_pct":8.9},{"arrival":"1-7 days early","orders":17234,"avg_score":4.2,"bad_review_pct":10.24},{"arrival":"On the day","orders":1280,"avg_score":4.03,"bad_review_pct":12.42},{"arrival":"1-3 days late","orders":1852,"avg_score":3.29,"bad_review_pct":32.13},{"arrival":"4-7 days late","orders":1748,"avg_score":2.1,"bad_review_pct":67.68},{"arrival":"8-14 days late","orders":1446,"avg_score":1.67,"bad_review_pct":80.15},{"arrival":"15+ days late","orders":1335,"avg_score":1.72,"bad_review_pct":78.35}],"months":["2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08"],"monthState":[["2017-01","AC",2,0],["2017-01","AL",2,0],["2017-01","BA",24,1],["2017-01","CE",8,1],["2017-01","DF",13,2],["2017-01","ES",9,1],["2017-01","GO",18,0],["2017-01","MA",6,1],["2017-01","MG",102,0],["2017-01","MS",1,0],["2017-01","MT",9,0],["2017-01","PA",10,0],["2017-01","PB",2,0],["2017-01","PE",9,1],["2017-01","PI",7,0],["2017-01","PR",62,2],["2017-01","RJ",91,3],["2017-01","RN",5,0],["2017-01","RO",3,0],["2017-01","RS",52,1],["2017-01","SC",26,1],["2017-01","SE",4,0],["2017-01","SP",283,8],["2017-01","TO",2,0],["2017-02","AC",3,0],["2017-02","AL",12,1],["2017-02","AM",8,0],["2017-02","AP",2,0],["2017-02","BA",58,5],["2017-02","CE",13,1],["2017-02","DF",21,0],["2017-02","ES",31,2],["2017-02","GO",24,1],["2017-02","MA",11,0],["2017-02","MG",241,2],["2017-02","MS",11,0],["2017-02","MT",17,0],["2017-02","PA",24,0],["2017-02","PB",11,1],["2017-02","PE",20,1],["2017-02","PI",10,0],["2017-02","PR",110,3],["2017-02","RJ",230,8],["2017-02","RN",8,0],["2017-02","RO",9,0],["2017-02","RR",2,0],["2017-02","RS",100,3],["2017-02","SC",57,3],["2017-02","SE",12,0],["2017-02","SP",601,18],["2017-02","TO",7,0],["2017-03","AC",2,0],["2017-03","AL",10,2],["2017-03","AM",5,0],["2017-03","AP",3,2],["2017-03","BA",87,7],["2017-03","CE",26,8],["2017-03","DF",54,0],["2017-03","ES",47,0],["2017-03","GO",47,0],["2017-03","MA",22,4],["2017-03","MG",343,8],["2017-03","MS",19,0],["2017-03","MT",16,4],["2017-03","PA",35,3],["2017-03","PB",16,1],["2017-03","PE",36,1],["2017-03","PI",13,3],["2017-03","PR",121,5],["2017-03","RJ",370,16],["2017-03","RN",13,3],["2017-03","RO",16,2],["2017-03","RR",2,1],["2017-03","RS",144,2],["2017-03","SC",104,19],["2017-03","SE",22,3],["2017-03","SP",966,22],["2017-03","TO",7,0],["2017-04","AC",5,0],["2017-04","AL",21,8],["2017-04","AM",13,0],["2017-04","BA",84,12],["2017-04","CE",42,5],["2017-04","DF",34,0],["2017-04","ES",45,2],["2017-04","GO",38,3],["2017-04","MA",25,1],["2017-04","MG",266,7],["2017-04","MS",15,1],["2017-04","MT",25,2],["2017-04","PA",36,0],["2017-04","PB",20,3],["2017-04","PE",36,3],["2017-04","PI",11,0],["2017-04","PR",112,3],["2017-04","RJ",325,21],["2017-04","RN",10,0],["2017-04","RO",7,1],["2017-04","RR",2,0],["2017-04","RS",132,3],["2017-04","SC",100,9],["2017-04","SE",13,4],["2017-04","SP",873,61],["2017-04","TO",13,2],["2017-05","AC",8,0],["2017-05","AL",26,2],["2017-05","AM",8,1],["2017-05","AP",4,0],["2017-05","BA",119,4],["2017-05","CE",62,1],["2017-05","DF",60,0],["2017-05","ES",90,3],["2017-05","GO",83,3],["2017-05","MA",31,0],["2017-05","MG",412,7],["2017-05","MS",26,0],["2017-05","MT",37,1],["2017-05","PA",35,1],["2017-05","PB",17,1],["2017-05","PE",63,1],["2017-05","PI",23,0],["2017-05","PR",206,2],["2017-05","RJ",466,13],["2017-05","RN",17,0],["2017-05","RO",8,0],["2017-05","RR",2,0],["2017-05","RS",205,1],["2017-05","SC",146,7],["2017-05","SE",11,0],["2017-05","SP",1363,58],["2017-05","TO",17,0],["2017-06","AC",4,0],["2017-06","AL",10,3],["2017-06","AM",1,0],["2017-06","AP",2,0],["2017-06","BA",103,8],["2017-06","CE",44,0],["2017-06","DF",69,1],["2017-06","ES",79,5],["2017-06","GO",73,3],["2017-06","MA",15,0],["2017-06","MG",356,5],["2017-06","MS",27,0],["2017-06","MT",24,1],["2017-06","PA",36,2],["2017-06","PB",22,2],["2017-06","PE",41,2],["2017-06","PI",14,0],["2017-06","PR",167,2],["2017-06","RJ",399,13],["2017-06","RN",12,1],["2017-06","RO",10,0],["2017-06","RR",3,0],["2017-06","RS",215,1],["2017-06","SC",109,4],["2017-06","SE",8,0],["2017-06","SP",1284,42],["2017-06","TO",8,0],["2017-07","AC",5,0],["2017-07","AL",15,7],["2017-07","AM",5,0],["2017-07","AP",1,0],["2017-07","BA",144,7],["2017-07","CE",53,0],["2017-07","DF",75,0],["2017-07","ES",81,3],["2017-07","GO",77,3],["2017-07","MA",37,0],["2017-07","MG",435,4],["2017-07","MS",24,0],["2017-07","MT",37,0],["2017-07","PA",36,3],["2017-07","PB",26,5],["2017-07","PE",70,13],["2017-07","PI",20,1],["2017-07","PR",195,1],["2017-07","RJ",547,17],["2017-07","RN",27,3],["2017-07","RO",10,0],["2017-07","RR",1,0],["2017-07","RS",242,6],["2017-07","SC",152,7],["2017-07","SE",13,0],["2017-07","SP",1543,28],["2017-07","TO",1,0],["2017-08","AC",4,0],["2017-08","AL",17,3],["2017-08","AM",5,0],["2017-08","AP",3,0],["2017-08","BA",152,5],["2017-08","CE",73,1],["2017-08","DF",83,1],["2017-08","ES",94,4],["2017-08","GO",89,2],["2017-08","MA",38,2],["2017-08","MG",459,11],["2017-08","MS",24,0],["2017-08","MT",38,0],["2017-08","PA",57,0],["2017-08","PB",16,1],["2017-08","PE",83,12],["2017-08","PI",20,0],["2017-08","PR",220,0],["2017-08","RJ",537,16],["2017-08","RN",20,2],["2017-08","RO",14,0],["2017-08","RS",296,22],["2017-08","SC",152,4],["2017-08","SE",19,2],["2017-08","SP",1665,34],["2017-08","TO",15,0],["2017-09","AC",5,1],["2017-09","AL",19,8],["2017-09","AM",9,0],["2017-09","AP",2,0],["2017-09","BA",167,28],["2017-09","CE",74,2],["2017-09","DF",94,7],["2017-09","ES",93,4],["2017-09","GO",84,2],["2017-09","MA",41,3],["2017-09","MG",493,5],["2017-09","MS",32,0],["2017-09","MT",34,2],["2017-09","PA",41,5],["2017-09","PB",25,7],["2017-09","PE",74,6],["2017-09","PI",22,1],["2017-09","PR",176,1],["2017-09","RJ",591,30],["2017-09","RN",23,3],["2017-09","RO",16,0],["2017-09","RR",1,0],["2017-09","RS",273,5],["2017-09","SC",153,11],["2017-09","SE",16,2],["2017-09","SP",1576,49],["2017-09","TO",16,0],["2017-10","AC",5,0],["2017-10","AL",28,2],["2017-10","AM",3,0],["2017-10","AP",3,0],["2017-10","BA",158,16],["2017-10","CE",63,3],["2017-10","DF",92,3],["2017-10","ES",100,5],["2017-10","GO",106,2],["2017-10","MA",48,12],["2017-10","MG",542,5],["2017-10","MS",33,2],["2017-10","MT",50,1],["2017-10","PA",52,3],["2017-10","PB",28,0],["2017-10","PE",77,5],["2017-10","PI",23,0],["2017-10","PR",198,6],["2017-10","RJ",654,45],["2017-10","RN",23,1],["2017-10","RO",13,0],["2017-10","RR",3,1],["2017-10","RS",244,5],["2017-10","SC",174,8],["2017-10","SE",22,6],["2017-10","SP",1723,56],["2017-10","TO",13,0],["2017-11","AC",5,1],["2017-11","AL",26,5],["2017-11","AM",10,0],["2017-11","AP",4,0],["2017-11","BA",243,36],["2017-11","CE",103,27],["2017-11","DF",157,18],["2017-11","ES",168,34],["2017-11","GO",153,20],["2017-11","MA",53,28],["2017-11","MG",922,66],["2017-11","MS",44,4],["2017-11","MT",73,9],["2017-11","PA",69,10],["2017-11","PB",27,5],["2017-11","PE",125,15],["2017-11","PI",31,15],["2017-11","PR",365,32],["2017-11","RJ",1012,263],["2017-11","RN",41,8],["2017-11","RO",17,0],["2017-11","RR",2,1],["2017-11","RS",409,52],["2017-11","SC",288,43],["2017-11","SE",26,7],["2017-11","SP",2898,202],["2017-11","TO",17,3],["2017-12","AC",5,0],["2017-12","AL",12,0],["2017-12","AM",6,0],["2017-12","AP",4,0],["2017-12","BA",188,24],["2017-12","CE",79,6],["2017-12","DF",129,6],["2017-12","ES",108,7],["2017-12","GO",125,9],["2017-12","MA",40,5],["2017-12","MG",669,23],["2017-12","MS",34,2],["2017-12","MT",49,5],["2017-12","PA",58,4],["2017-12","PB",37,4],["2017-12","PE",101,8],["2017-12","PI",23,3],["2017-12","PR",260,13],["2017-12","RJ",746,179],["2017-12","RN",30,2],["2017-12","RO",11,0],["2017-12","RS",278,28],["2017-12","SC",192,8],["2017-12","SE",20,3],["2017-12","SP",2295,72],["2017-12","TO",14,0],["2018-01","AC",6,0],["2018-01","AL",36,12],["2018-01","AM",12,0],["2018-01","AP",11,0],["2018-01","BA",228,15],["2018-01","CE",77,9],["2018-01","DF",135,4],["2018-01","ES",145,14],["2018-01","GO",144,7],["2018-01","MA",55,4],["2018-01","MG",846,26],["2018-01","MS",70,3],["2018-01","MT",83,3],["2018-01","PA",69,6],["2018-01","PB",31,4],["2018-01","PE",102,8],["2018-01","PI",47,5],["2018-01","PR",371,6],["2018-01","RJ",850,111],["2018-01","RN",42,1],["2018-01","RO",20,1],["2018-01","RR",1,0],["2018-01","RS",367,30],["2018-01","SC",311,31],["2018-01","SE",19,1],["2018-01","SP",2975,102],["2018-01","TO",16,0],["2018-02","AC",3,0],["2018-02","AL",27,10],["2018-02","AM",8,1],["2018-02","AP",2,0],["2018-02","BA",208,40],["2018-02","CE",84,33],["2018-02","DF",170,20],["2018-02","ES",149,18],["2018-02","GO",146,23],["2018-02","MA",55,18],["2018-02","MG",790,66],["2018-02","MS",64,13],["2018-02","MT",67,8],["2018-02","PA",57,7],["2018-02","PB",35,3],["2018-02","PE",121,14],["2018-02","PI",32,7],["2018-02","PR",335,30],["2018-02","RJ",879,299],["2018-02","RN",23,2],["2018-02","RO",13,0],["2018-02","RR",3,1],["2018-02","RS",363,48],["2018-02","SC",254,61],["2018-02","SE",15,2],["2018-02","SP",2632,193],["2018-02","TO",20,9],["2018-03","AC",2,0],["2018-03","AL",27,9],["2018-03","AM",8,2],["2018-03","AP",5,0],["2018-03","BA",235,74],["2018-03","CE",93,47],["2018-03","DF",147,27],["2018-03","ES",133,55],["2018-03","GO",141,28],["2018-03","MA",49,25],["2018-03","MG",856,175],["2018-03","MS",57,23],["2018-03","MT",52,13],["2018-03","PA",67,34],["2018-03","PB",39,5],["2018-03","PE",107,22],["2018-03","PI",34,10],["2018-03","PR",369,49],["2018-03","RJ",864,298],["2018-03","RN",38,7],["2018-03","RO",13,3],["2018-03","RR",5,0],["2018-03","RS",407,78],["2018-03","SC",247,48],["2018-03","SE",17,11],["2018-03","SP",2971,280],["2018-03","TO",20,5],["2018-04","AC",4,1],["2018-04","AL",27,7],["2018-04","AM",6,0],["2018-04","AP",5,0],["2018-04","BA",216,40],["2018-04","CE",96,23],["2018-04","DF",146,3],["2018-04","ES",140,22],["2018-04","GO",132,6],["2018-04","MA",46,6],["2018-04","MG",778,19],["2018-04","MS",43,3],["2018-04","MT",64,1],["2018-04","PA",66,20],["2018-04","PB",28,6],["2018-04","PE",110,15],["2018-04","PI",34,4],["2018-04","PR",381,5],["2018-04","RJ",807,39],["2018-04","RN",32,10],["2018-04","RO",11,0],["2018-04","RR",2,1],["2018-04","RS",345,12],["2018-04","SC",245,5],["2018-04","SE",13,6],["2018-04","SP",3002,51],["2018-04","TO",19,1],["2018-05","AC",2,0],["2018-05","AL",19,2],["2018-05","AM",9,0],["2018-05","AP",6,0],["2018-05","BA",237,47],["2018-05","CE",72,8],["2018-05","DF",140,13],["2018-05","ES",132,21],["2018-05","GO",136,7],["2018-05","MA",32,2],["2018-05","MG",751,69],["2018-05","MS",44,4],["2018-05","MT",66,2],["2018-05","PA",40,5],["2018-05","PB",29,1],["2018-05","PE",102,12],["2018-05","PI",30,6],["2018-05","PR",308,23],["2018-05","RJ",816,56],["2018-05","RN",22,1],["2018-05","RO",17,0],["2018-05","RR",1,0],["2018-05","RS",350,10],["2018-05","SC",226,12],["2018-05","SE",8,2],["2018-05","SP",3138,136],["2018-05","TO",16,4],["2018-06","AC",3,0],["2018-06","AL",24,0],["2018-06","AM",7,0],["2018-06","AP",2,0],["2018-06","BA",198,11],["2018-06","CE",72,0],["2018-06","DF",147,1],["2018-06","ES",123,5],["2018-06","GO",105,1],["2018-06","MA",41,5],["2018-06","MG",714,1],["2018-06","MS",49,1],["2018-06","MT",58,1],["2018-06","PA",54,0],["2018-06","PB",28,1],["2018-06","PE",91,2],["2018-06","PI",29,9],["2018-06","PR",306,0],["2018-06","RJ",707,9],["2018-06","RN",35,0],["2018-06","RO",11,0],["2018-06","RR",5,0],["2018-06","RS",304,4],["2018-06","SC",205,0],["2018-06","SE",25,0],["2018-06","SP",2735,20],["2018-06","TO",18,0],["2018-07","AC",4,0],["2018-07","AL",22,4],["2018-07","AM",18,0],["2018-07","AP",6,0],["2018-07","BA",245,15],["2018-07","CE",84,1],["2018-07","DF",165,7],["2018-07","ES",122,9],["2018-07","GO",112,5],["2018-07","MA",39,7],["2018-07","MG",644,8],["2018-07","MS",49,2],["2018-07","MT",47,0],["2018-07","PA",57,3],["2018-07","PB",51,2],["2018-07","PE",136,8],["2018-07","PI",32,2],["2018-07","PR",314,6],["2018-07","RJ",696,17],["2018-07","RN",29,0],["2018-07","RO",16,0],["2018-07","RR",5,0],["2018-07","RS",308,5],["2018-07","SC",195,4],["2018-07","SE",26,2],["2018-07","SP",2712,100],["2018-07","TO",22,1],["2018-08","AC",3,0],["2018-08","AL",16,0],["2018-08","AM",4,0],["2018-08","AP",2,0],["2018-08","BA",159,1],["2018-08","CE",55,0],["2018-08","DF",143,5],["2018-08","ES",103,0],["2018-08","GO",117,3],["2018-08","MA",29,2],["2018-08","MG",700,12],["2018-08","MS",35,10],["2018-08","MT",39,0],["2018-08","PA",43,0],["2018-08","PB",28,2],["2018-08","PE",83,4],["2018-08","PI",20,0],["2018-08","PR",327,10],["2018-08","RJ",723,42],["2018-08","RN",20,0],["2018-08","RO",8,0],["2018-08","RS",293,9],["2018-08","SC",201,6],["2018-08","SE",23,0],["2018-08","SP",3164,285],["2018-08","TO",13,2]],"states":{"AC":"Acre","AL":"Alagoas","AM":"Amazonas","AP":"Amap\u00e1","BA":"Bahia","CE":"Cear\u00e1","DF":"Distrito Federal","ES":"Esp\u00edrito Santo","GO":"Goi\u00e1s","MA":"Maranh\u00e3o","MG":"Minas Gerais","MS":"Mato Grosso do Sul","MT":"Mato Grosso","PA":"Par\u00e1","PB":"Para\u00edba","PE":"Pernambuco","PI":"Piau\u00ed","PR":"Paran\u00e1","RJ":"Rio de Janeiro","RN":"Rio Grande do Norte","RO":"Rond\u00f4nia","RR":"Roraima","RS":"Rio Grande do Sul","SC":"Santa Catarina","SE":"Sergipe","SP":"S\u00e3o Paulo","TO":"Tocantins"},"stateTotals":[{"customer_state":"SP","orders":40494,"late":1820,"late_pct":4.49},{"customer_state":"RJ","orders":12350,"late":1495,"late_pct":12.1},{"customer_state":"MG","orders":11354,"late":519,"late_pct":4.57},{"customer_state":"BA","orders":3256,"late":396,"late_pct":12.16},{"customer_state":"RS","orders":5344,"late":325,"late_pct":6.08},{"customer_state":"SC","orders":3546,"late":291,"late_pct":8.21},{"customer_state":"ES","orders":1995,"late":214,"late_pct":10.73},{"customer_state":"PR","orders":4923,"late":199,"late_pct":4.04},{"customer_state":"CE","orders":1279,"late":176,"late_pct":13.76},{"customer_state":"PE","orders":1593,"late":153,"late_pct":9.6},{"customer_state":"GO","orders":1957,"late":128,"late_pct":6.54},{"customer_state":"MA","orders":717,"late":125,"late_pct":17.43},{"customer_state":"DF","orders":2080,"late":118,"late_pct":5.67},{"customer_state":"PA","orders":946,"late":106,"late_pct":11.2},{"customer_state":"AL","orders":397,"late":85,"late_pct":21.41},{"customer_state":"MS","orders":701,"late":68,"late_pct":9.7},{"customer_state":"PI","orders":476,"late":66,"late_pct":13.87},{"customer_state":"PB","orders":517,"late":54,"late_pct":10.44},{"customer_state":"MT","orders":886,"late":53,"late_pct":5.98},{"customer_state":"SE","orders":335,"late":51,"late_pct":15.22},{"customer_state":"RN","orders":474,"late":44,"late_pct":9.28},{"customer_state":"TO","orders":274,"late":27,"late_pct":9.85},{"customer_state":"RO","orders":243,"late":7,"late_pct":2.88},{"customer_state":"RR","orders":41,"late":5,"late_pct":12.2},{"customer_state":"AM","orders":145,"late":4,"late_pct":2.76},{"customer_state":"AC","orders":80,"late":3,"late_pct":3.75},{"customer_state":"AP","orders":67,"late":2,"late_pct":2.98}],"peak_target":4.4435,"lane":{"orders":8158,"late":1152},"net_late_pct":6.7730900798175595,"handover":{"missed_orders":8711,"missed_late_pct":20.824245207209273,"ok_late_pct":5.378365751660798},"fixes":[{"fix":"Make sellers hand over by the deadline","what_changes":"8,711 orders were handed to the carrier after the seller's deadline; 21% of them arrived late vs 5% otherwise","late_orders_avoided":1345.5,"share_of_late_pct":20.6,"bad_reviews_avoided_up_to":715.2},{"fix":"Fix the S\u00e3o Paulo \u2192 Rio lane","what_changes":"8,158 orders, 14.1% late; brought down to the network rate of 6.8%","late_orders_avoided":599.5,"share_of_late_pct":9.2,"bad_reviews_avoided_up_to":318.6},{"fix":"Pad promise dates on slow routes (not recommended)","what_changes":"18 routes with 24,674 orders; needs 6.7 extra promised days on average, 10 on S\u00e3o Paulo \u2192 Rio","late_orders_avoided":1357.0,"share_of_late_pct":20.8,"bad_reviews_avoided_up_to":721.3},{"fix":"Plan carrier capacity for peak months","what_changes":"The three worst months (2018-03, 2018-02, 2017-11) brought down to the typical month's late rate of 4.4%","late_orders_avoided":2231.7,"share_of_late_pct":34.2,"bad_reviews_avoided_up_to":1186.2}],"stages":[{"late":"On-time orders","handling_days":1.8,"transit_days":7.0,"promised_days":23.3,"actual_days":9.8},{"late":"Late orders","handling_days":3.0,"transit_days":26.2,"promised_days":22.5,"actual_days":31.2}],"repeat":[{"first_order":"On time","customers":52127,"repeat_pct":3.15,"low_pct":3.0,"high_pct":3.3},{"first_order":"Late","customers":3778,"repeat_pct":2.65,"low_pct":2.13,"high_pct":3.16}]};
-const NS = "http://www.w3.org/2000/svg";
-const fmt = (n, d = 0) => Number(n).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function el(t, a, p) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
-function tx(p, x, y, s, a = {}) { const t = el("text", Object.assign({ x, y, fill: css("--ink2"), "font-size": 12 }, a), p); t.textContent = s; return t; }
-function tip(t, card, e, lines) { t.replaceChildren(); lines.forEach((l, i) => { const d = document.createElement("div"); d.textContent = l; if (!i) d.style.fontWeight = 600; t.appendChild(d); });
-  const r = card.getBoundingClientRect(); let x = e.clientX - r.left + 14; if (x + 270 > r.width) x -= 290; t.style.left = x + "px"; t.style.top = (e.clientY - r.top + 12) + "px"; t.style.opacity = 1; }
+(function () {
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function el(t, c, x, p) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; }
+  var S = D.summary;
+  document.getElementById("w1n").textContent = S.late_pct.toFixed(1) + "%"; document.getElementById("w2n").textContent = S.bad_reviews_from_late_pct.toFixed(1) + "%";
+  [["w1", Math.round(S.late_pct)], ["w2", Math.round(S.bad_reviews_from_late_pct)]].forEach(function (w) { var G = document.getElementById(w[0]); for (var i = 0; i < 100; i++) { var c = el("i", null, null, G); c.dataset.on = i < w[1] ? 1 : 0; } });
+  var B = document.getElementById("bk");
+  D.buckets.forEach(function (b) { var r = el("div", "rv" + (/late/.test(b.arrival) ? " late" : ""), null, B); el("span", null, b.arrival, r); var t = el("div", "t", null, r); var i = el("i", null, null, t);
+    i.dataset.w = Math.min(100, b.bad_review_pct * 1.2); el("span", null, Math.round(b.bad_review_pct) + "%", r); });
+  var G = document.getElementById("stg");
+  D.stages.forEach(function (s) { var w = el("div", "rv" + (/Late/.test(s.late) ? " late" : ""), null, G); el("div", "l", s.late + " · " + s.actual_days + " days door to door", w);
+    var tr = el("div", "tr", null, w); var h = el("i", "h", null, tr); h.dataset.w = s.handling_days * 2.6; var t = el("i", "tt", null, tr); t.dataset.w = s.transit_days * 2.6;
+    el("span", null, "seller " + s.handling_days + "d · carrier " + s.transit_days + "d", tr); });
+  function show(e) { e.classList.add("in");
+    e.querySelectorAll("[data-w]").forEach(function (i) { i.style.width = i.dataset.w + "%"; });
+    e.querySelectorAll(".wf i").forEach(function (c, k) { if (+c.dataset.on) setTimeout(function () { c.classList.add("on"); }, reduce ? 0 : k * 25); }); }
+  var items = document.querySelectorAll(".rv");
+  if (reduce || !("IntersectionObserver" in window)) { items.forEach(show); return; }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }); }, { threshold: .2 });
+  items.forEach(function (i) { io.observe(i); });
+})();
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const el = (t, c, x, p) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; };
+const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const S = D.summary;
+const CAP = { AC: [-67.81, -9.97], AL: [-35.73, -9.67], AM: [-60.02, -3.12], AP: [-51.07, 0.03], BA: [-38.5, -12.97], CE: [-38.54, -3.73], DF: [-47.88, -15.79], ES: [-40.31, -20.32],
+  GO: [-49.25, -16.68], MA: [-44.3, -2.53], MG: [-43.94, -19.92], MS: [-54.62, -20.47], MT: [-56.1, -15.6], PA: [-48.5, -1.46], PB: [-34.86, -7.12], PE: [-34.88, -8.05],
+  PI: [-42.8, -5.09], PR: [-49.27, -25.43], RJ: [-43.17, -22.91], RN: [-35.21, -5.79], RO: [-63.9, -8.76], RR: [-60.67, 2.82], RS: [-51.23, -30.03], SC: [-48.55, -27.59],
+  SE: [-37.07, -10.91], SP: [-46.63, -23.55], TO: [-48.33, -10.18] };
+$("spct").textContent = D.seller_sp_pct + "% of orders ship from São Paulo sellers";
 
-// KPIs
-[[fmt(S.late_pct, 1) + "%", "of delivered orders arrived after the promised date (" + fmt(S.late_orders) + " orders)"],
- [fmt(S.bad_reviews_from_late_pct) + "%", "of all 1 and 2 star reviews come from those late orders"],
- [D.stages.find(s => s.late === "Late orders").transit_days + "<small> vs " + D.stages.find(s => s.late === "On-time orders").transit_days + " days</small>", "median time with the carrier for late vs on-time orders"]]
-.forEach(([n, l]) => { const k = document.createElement("div"); k.className = "kpi"; const a = document.createElement("div"); a.className = "n";
-  a.innerHTML = n; const b = document.createElement("div"); b.className = "l"; b.textContent = l; k.append(a, b); document.getElementById("kpis").appendChild(k); });
+// ---- data model: month x state
+const months = D.months, states = Object.keys(D.states);
+const MS = {}; D.monthState.forEach(([m, s, o, l]) => { (MS[m] = MS[m] || {})[s] = [o, l]; });
+const FIX = {};
+D.fixes.forEach((f) => { FIX[f.fix] = f; });
+const lateRJ = months.reduce((a, m) => a + ((MS[m] || {}).RJ || [0, 0])[1], 0);
+function lateFor(m, s, mode) { const c = (MS[m] || {})[s]; if (!c) return 0; const [o, l] = c;
+  if (!mode) return l; const f = FIX[mode];
+  if (/hand over/.test(mode)) return l * (1 - f.share_of_late_pct / 100);
+  if (/Pad/.test(mode)) return l * (1 - f.share_of_late_pct / 100);
+  if (/Rio lane/.test(mode)) return s === "RJ" ? Math.max(0, l - f.late_orders_avoided * l / lateRJ) : l;
+  if (/peak/.test(mode)) { const worst = (f.what_changes.match(/\d{4}-\d{2}/g) || []); if (worst.indexOf(m) > -1) { const tot = Object.values(MS[m]).reduce((a, v) => a + v[0], 0), totL = Object.values(MS[m]).reduce((a, v) => a + v[1], 0);
+      const target = tot * D.peak_target / 100; return totL > target ? l * target / totL : l; } return l; }
+  return l; }
 
-// buckets
-(function () {
-  const svg = document.getElementById("buckets"), card = document.getElementById("p1"), t = document.getElementById("t1");
-  const W = 980, H = 330, L = 50, B = 60, T = 20, bw = (W - L - 10) / D.buckets.length;
-  const y = v => H - B - v / 90 * (H - B - T);
-  [0, 20, 40, 60, 80].forEach(v => { el("line", { x1: L, x2: W - 10, y1: y(v), y2: y(v), stroke: css("--grid") }, svg); tx(svg, L - 8, y(v) + 4, v + "%", { "text-anchor": "end" }); });
-  D.buckets.forEach((b, i) => {
-    const late = b.arrival.includes("late"), x = L + i * bw + bw * 0.18, w = bw * 0.64, h = y(0) - y(b.bad_review_pct);
-    el("path", { d: `M${x},${y(0)}v-${h - 4}a4,4 0 0 1 4,-4h${w - 8}a4,4 0 0 1 4,4v${h - 4}z`, fill: late ? css("--orange") : css("--blue") }, svg);
-    tx(svg, x + w / 2, y(b.bad_review_pct) - 8, Math.round(b.bad_review_pct) + "%", { "text-anchor": "middle", fill: css("--ink"), "font-size": 13, "font-weight": 600 });
-    tx(svg, x + w / 2, H - B + 20, b.arrival, { "text-anchor": "middle", "font-size": 12, fill: css("--ink") });
-    tx(svg, x + w / 2, H - B + 38, fmt(b.orders) + " orders", { "text-anchor": "middle", "font-size": 11 });
-    const hit = el("rect", { x: L + i * bw, y: T, width: bw, height: H - T - B + 40, fill: "transparent" }, svg);
-    hit.addEventListener("mousemove", e => tip(t, card, e, [b.arrival, `${fmt(b.orders)} orders`, `${fmt(b.bad_review_pct, 1)}% rated 1-2 stars`, `Average score ${fmt(b.avg_score, 2)} / 5`]));
-    hit.addEventListener("mouseleave", () => t.style.opacity = 0);
-  });
-})();
+// ---- scene
+let gl = true; try { const t = document.createElement("canvas"); gl = !!(t.getContext("webgl2") || t.getContext("webgl")); } catch (e) { gl = false; }
+if (!gl) $("nogl").style.display = "grid";
+const host = $("gl");
+const renderer = gl ? new THREE.WebGLRenderer({ antialias: true }) : null;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x030806); scene.fog = new THREE.Fog(0x030806, 140, 320);
+const camera = new THREE.PerspectiveCamera(40, 1, .1, 800);
+camera.position.set(-10, 150, 150);
+let controls, composer, bloom;
+if (gl) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; host.appendChild(renderer.domElement);
+  controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.enableZoom = false; controls.enablePan = false;
+  controls.maxPolarAngle = 1.2; controls.minPolarAngle = .25; controls.autoRotate = !reduce; controls.autoRotateSpeed = .25;
+  if (matchMedia("(pointer: coarse)").matches) { controls.enableRotate = false; renderer.domElement.style.touchAction = "pan-y"; }
+  composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .85, .5, .2); composer.addPass(bloom); composer.addPass(new OutputPass());
+}
+const LON0 = -52, LAT0 = -14, KX = 2.6;
+const P = (lon, lat) => new THREE.Vector3((lon - LON0) * KX, 0, -(lat - LAT0) * KX);
+controls && controls.target.set(0, 0, 4);
 
-// repeat + stages
-(function () {
-  const r = Object.fromEntries(D.repeat.map(x => [x.first_order, x]));
-  document.getElementById("repeatText").textContent = `${fmt(r["Late"].repeat_pct, 1)}% of customers whose first order was late ordered again within 180 days, against ${fmt(r["On time"].repeat_pct, 1)}% when it was on time. That gap is too small to be sure of (95% range ${fmt(S.repeat_diff_low_pp, 1)} to ${fmt(S.repeat_diff_high_pp, 1)} points). On Olist, the real cost shows up in the reviews future buyers read.`;
-  const t = document.getElementById("stages");
-  const on = D.stages.find(s => s.late === "On-time orders"), la = D.stages.find(s => s.late === "Late orders");
-  t.innerHTML = "<tr><th>Median days</th><th class='n'>On time</th><th class='n'>Late</th></tr>";
-  [["Seller handling", "handling_days"], ["Carrier transit", "transit_days"], ["Promised at checkout", "promised_days"]].forEach(([n, k]) => {
-    const tr = document.createElement("tr"); [n, fmt(on[k], 1), fmt(la[k], 1)].forEach((v, i) => { const td = document.createElement("td"); td.textContent = v; if (i) td.className = "n"; tr.appendChild(td); }); t.appendChild(tr); });
-})();
+// Brazil: extruded body + glowing outline
+const shapes = BR.map((ring) => { const sh = new THREE.Shape(); ring.forEach(([x, y], i) => { const v = P(x, y); i ? sh.lineTo(v.x, -v.z) : sh.moveTo(v.x, -v.z); }); return sh; });
+const land = new THREE.Mesh(new THREE.ExtrudeGeometry(shapes, { depth: 2, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0x07180f, emissive: 0x0a3a20, emissiveIntensity: .5, roughness: .8 }));
+land.rotation.x = -Math.PI / 2; land.position.y = -2; scene.add(land);
+BR.forEach((ring) => { const g = new THREE.BufferGeometry().setFromPoints(ring.map(([x, y]) => P(x, y).setY(.05)));
+  scene.add(new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: 0x39ff88 }))); });
+// grid floor
+const grid = new THREE.GridHelper(420, 70, 0x0f3d24, 0x0b2a19); grid.position.y = -2.1; scene.add(grid);
+scene.add(new THREE.HemisphereLight(0x5effa8, 0x020403, .7)); const dl = new THREE.DirectionalLight(0xffffff, .8); dl.position.set(40, 90, 30); scene.add(dl);
 
-// months
-(function () {
-  const sel = document.getElementById("stateSel");
-  D.stateTotals.filter(s => s.orders >= 300).forEach(s => { const o = document.createElement("option"); o.value = s.customer_state; o.textContent = `${D.states[s.customer_state]} (${fmt(s.late_pct, 1)}% late)`; sel.appendChild(o); });
-  sel.value = "RJ";
-  const svg = document.getElementById("months"), card = document.getElementById("p2"), t = document.getElementById("t2");
-  function series(st) {
-    return D.months.map(m => { let so = 0, sl = 0, ro = 0, rl = 0;
-      D.monthState.forEach(([mm, s, o, l]) => { if (mm !== m) return; if (s === st) { so += o; sl += l; } else { ro += o; rl += l; } });
-      return { m, a: so ? 100 * sl / so : null, ao: so, b: 100 * rl / ro, bo: ro }; });
-  }
-  function draw() {
-    svg.replaceChildren();
-    const st = sel.value; document.getElementById("legA").textContent = D.states[st];
-    const s = series(st), W = 980, H = 340, L = 50, R = 20, T = 16, B = 34;
-    const max = Math.max(20, ...s.map(p => Math.max(p.a || 0, p.b))) * 1.1;
-    const x = i => L + i * (W - L - R) / (s.length - 1), y = v => H - B - v / max * (H - T - B);
-    const step = max > 30 ? 10 : 5;
-    for (let v = 0; v <= max; v += step) { el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: css("--grid") }, svg); tx(svg, L - 8, y(v) + 4, v + "%", { "text-anchor": "end" }); }
-    s.forEach((p, i) => { if (p.m.endsWith("-01") || p.m.endsWith("-07") || i === 0) tx(svg, x(i), H - 10, p.m, { "text-anchor": "middle" }); });
-    const path = k => s.map((p, i) => p[k] == null ? "" : `${i ? "L" : "M"}${x(i)},${y(p[k])}`).join("");
-    el("path", { d: path("b"), fill: "none", stroke: css("--blue"), "stroke-width": 2 }, svg);
-    el("path", { d: path("a"), fill: "none", stroke: css("--orange"), "stroke-width": 2 }, svg);
-    const cross = el("line", { y1: T, y2: H - B, stroke: css("--muted"), opacity: 0 }, svg);
-    const ca = el("circle", { r: 4.5, fill: css("--orange"), stroke: css("--panel"), "stroke-width": 2, opacity: 0 }, svg);
-    const cb = el("circle", { r: 4.5, fill: css("--blue"), stroke: css("--panel"), "stroke-width": 2, opacity: 0 }, svg);
-    const hit = el("rect", { x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent" }, svg);
-    hit.addEventListener("mousemove", e => {
-      const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
-      const i = Math.max(0, Math.min(s.length - 1, Math.round((px - L) / ((W - L - R) / (s.length - 1))))), p = s[i];
-      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 1);
-      cb.setAttribute("cx", x(i)); cb.setAttribute("cy", y(p.b)); cb.setAttribute("opacity", 1);
-      if (p.a != null) { ca.setAttribute("cx", x(i)); ca.setAttribute("cy", y(p.a)); ca.setAttribute("opacity", 1); }
-      tip(t, card, e, [p.m, `${D.states[st]}: ${p.a == null ? "no orders" : fmt(p.a, 1) + "% late of " + fmt(p.ao)}`, `All other states: ${fmt(p.b, 1)}% late of ${fmt(p.bo)}`]);
-    });
-    hit.addEventListener("mouseleave", () => { t.style.opacity = 0; [cross, ca, cb].forEach(n => n.setAttribute("opacity", 0)); });
-  }
-  sel.addEventListener("change", draw); draw();
-})();
+// state nodes
+const NODES = {};
+const tot = {}; D.stateTotals.forEach((r) => { tot[r.customer_state] = r; });
+const maxO = Math.max(...D.stateTotals.map((r) => r.orders));
+states.forEach((s) => { if (!CAP[s]) return; const p = P(...CAP[s]); const r = .7 + 2.6 * Math.sqrt((tot[s] || { orders: 1 }).orders / maxO);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .4, 32), new THREE.MeshBasicMaterial({ color: 0x39ff88 })); disc.position.copy(p).setY(.2); scene.add(disc);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r + .3, r + .6, 40), new THREE.MeshBasicMaterial({ color: 0x39ff88, transparent: true, opacity: .5, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.copy(p).setY(.3); scene.add(ring);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(.9, 1, .9), new THREE.MeshBasicMaterial({ color: 0xff3b30 })); bar.geometry.translate(0, .5, 0); bar.position.copy(p); bar.scale.y = .001; scene.add(bar);
+  NODES[s] = { p, disc, ring, bar, r, late: 0, ord: 0, flash: 0 }; });
+const HUB = NODES.SP.p;
 
-// simulator
-(function () {
-  const gap = (S.late_bad_pct - S.ontime_bad_pct) / 100, totalLate = S.late_orders;
-  const tot = {}; D.monthState.forEach(([m, s, o, l]) => { tot[m] = tot[m] || { o: 0, l: 0 }; tot[m].o += o; tot[m].l += l; });
-  const worst = Object.entries(tot).sort((a, b) => b[1].l / b[1].o - a[1].l / a[1].o).slice(0, 3);
-  const levers = [
-    { h: "Plan carrier capacity for peak months", p: `The three worst months (${worst.map(w => w[0]).join(", ")}) ran at ${worst.map(w => fmt(100 * w[1].l / w[1].o, 1) + "%").join(", ")} late. What late rate could a peak plan hold them to?`,
-      min: 2, max: 15, step: "any", dec: 1, v: D.peak_target, unit: "% late", calc: v => worst.reduce((a, [, w]) => a + Math.max(0, w.l - v / 100 * w.o), 0) },
-    { h: "Make sellers hand over by the deadline", p: `${fmt(D.handover.missed_orders)} orders were handed over late, and ${fmt(D.handover.missed_late_pct, 1)}% of them arrived late (vs ${fmt(D.handover.ok_late_pct, 1)}%). What share of those misses could enforcement prevent?`,
-      min: 0, max: 100, step: 5, dec: 0, v: 100, unit: "% of misses fixed", calc: v => v / 100 * D.handover.missed_orders * (D.handover.missed_late_pct - D.handover.ok_late_pct) / 100 },
-    { h: "Fix the São Paulo → Rio lane", p: `${fmt(D.lane.orders)} orders, ${fmt(100 * D.lane.late / D.lane.orders, 1)}% late. What late rate could a better carrier deal get it to?`,
-      min: 2, max: 14, step: "any", dec: 1, v: D.net_late_pct, unit: "% late", calc: v => Math.max(0, D.lane.late - v / 100 * D.lane.orders) },
-  ];
-  const pad = D.fixes.find(f => f.fix.includes("Pad"));
-  const box = document.getElementById("sim");
-  levers.forEach(lv => {
-    const d = document.createElement("div"); d.className = "lever";
-    const h = document.createElement("h3"); h.textContent = lv.h; const p = document.createElement("p"); p.textContent = lv.p;
-    const lab = document.createElement("div"); lab.className = "val";
-    const inp = document.createElement("input"); inp.type = "range"; inp.min = lv.min; inp.max = lv.max; inp.step = lv.step; inp.value = lv.v;
-    inp.setAttribute("aria-label", lv.h);
-    const out = document.createElement("div"); out.className = "out";
-    function upd() { const v = +inp.value, a = lv.calc(v); lab.textContent = `${fmt(v, lv.dec)}${lv.unit}`;
-      out.textContent = `${fmt(a)} late orders avoided`; const sm = document.createElement("small");
-      sm.textContent = `${fmt(100 * a / totalLate)}% of all late orders · up to ${fmt(a * gap)} fewer bad reviews`; out.appendChild(sm); }
-    inp.addEventListener("input", upd); upd(); d.append(h, p, lab, inp, out); box.appendChild(d);
-  });
-  const d = document.createElement("div"); d.className = "lever no";
-  const h = document.createElement("h3"); h.textContent = "Pad promise dates on slow routes (not recommended)";
-  const p = document.createElement("p"); p.textContent = pad.what_changes + ". A longer promise at checkout probably costs conversions, and this data can't show how many.";
-  const out = document.createElement("div"); out.className = "out"; out.textContent = `${fmt(pad.late_orders_avoided)} late orders avoided`;
-  const sm = document.createElement("small"); sm.textContent = `${fmt(pad.share_of_late_pct)}% of all late orders, paid for with longer promises`; out.appendChild(sm);
-  d.append(h, p, out); box.appendChild(d);
-})();
+// packets: points travelling along arcs SP -> state
+const N = 2600, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), pk = [];
+for (let i = 0; i < N; i++) { pk.push({ on: false }); pos[i * 3 + 1] = -999; }
+const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pos, 3)); pg.setAttribute("color", new THREE.BufferAttribute(col, 3));
+scene.add(new THREE.Points(pg, new THREE.PointsMaterial({ size: 1.1, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+// arc guide lines (faint)
+states.forEach((s) => { if (s === "SP" || !NODES[s]) return; const a = HUB, b = NODES[s].p, h = 4 + a.distanceTo(b) * .35;
+  const c = new THREE.QuadraticBezierCurve3(a.clone(), a.clone().lerp(b, .5).setY(h), b.clone());
+  NODES[s].curve = c; scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(40)), new THREE.LineBasicMaterial({ color: 0x1c7a45, transparent: true, opacity: .35 }))); });
+NODES.SP.curve = null;
+let free = 0;
+function launch(s, late, delay) { for (let k = 0; k < N; k++) { const i = (free + k) % N; if (!pk[i].on) { free = i + 1;
+      Object.assign(pk[i], { on: true, s, late, t: -delay, dur: s === "SP" ? .6 : 1.1 + (late ? .9 : 0) + Math.random() * .4, jit: Math.random() * 6.28 });
+      const c = late ? [1, .23, .19] : [.22, 1, .53]; col.set(c, i * 3); return; } } }
+// review "storm" sprites: red stars rising from states
+const starTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#ff3b30"; x.font = "bold 54px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("★", 32, 34); return new THREE.CanvasTexture(c); })();
+const stars = []; for (let i = 0; i < 160; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.setScalar(2.2); sp.visible = false; scene.add(sp); stars.push({ sp, t: 0, on: false }); }
+let sfree = 0;
+function storm(p) { const s = stars[sfree++ % stars.length]; s.on = true; s.t = 0; s.sp.visible = true; s.sp.position.copy(p).add(new THREE.Vector3((Math.random() - .5) * 3, 1, (Math.random() - .5) * 3)); }
+
+// ---- simulation
+const DOT = 25, MONTH_S = 1.15;
+let sim = null, speed = 1, mode = null, baseline = null;
+const EVENTS = { "2017-11": "▲ BLACK FRIDAY MONTH" };
+const rowsEl = $("rows"), rowMap = {};
+["RJ", "BA", "ES", "SC", "RS", "PE", "MG", "SP"].forEach((s) => { const r = el("div", "row", null, rowsEl); el("span", null, s, r); const t = el("div", "t", null, r); const i = el("i", null, null, t); const v = el("span", "v", "–", r); rowMap[s] = { i, v }; });
+function startSim(m) {
+  mode = m; sim = { k: 0, t: 0, ord: 0, late: 0, acc: {} }; $("mode").textContent = m ? "REPLAY WITH FIX · " + m.replace(" (not recommended)", "").toUpperCase() : "REPLAY · REAL ORDERS";
+  states.forEach((s) => { if (NODES[s]) { NODES[s].late = 0; NODES[s].ord = 0; NODES[s].bar.scale.y = .001; } });
+  $("res").classList.remove("on"); queueMonth(); }
+function queueMonth() { const m = months[sim.k]; $("mon").textContent = m; $("ev").textContent = EVENTS[m] || "";
+  const ms = MS[m] || {}; let o = 0, l = 0;
+  states.forEach((s) => { const c = ms[s]; if (!c || !NODES[s]) return; const L = lateFor(m, s, mode); o += c[0]; l += L;
+    const nOn = Math.round((c[0] - L) / DOT + Math.random() * .5), nL = (L / DOT) % 1 > Math.random() ? Math.ceil(L / DOT) : Math.floor(L / DOT);
+    for (let i = 0; i < nOn; i++) launch(s, false, Math.random() * MONTH_S * .9);
+    for (let i = 0; i < nL; i++) launch(s, true, Math.random() * MONTH_S * .9);
+    NODES[s]._m = [c[0], L]; });
+  sim.mo = o; sim.ml = l;
+  if (l / o > 2 * D.peak_target / 100) $("ev").textContent = "▲ LATE SPIKE: " + (100 * l / o).toFixed(1) + "% OF ORDERS LATE";
+  if (mode && /peak/.test(mode) && /2017-11|2018-02|2018-03/.test(m)) $("ev").textContent = "✓ EXTRA CARRIER CAPACITY BOOKED";
+  $("c-p").textContent = (100 * l / o).toFixed(1) + "%"; $("c-p").style.color = l / o > .08 ? "var(--red)" : "var(--g)"; }
+function endMonth() { states.forEach((s) => { const n = NODES[s]; if (n && n._m) { n.ord += n._m[0]; n.late += n._m[1]; n._m = null; } });
+  sim.ord += sim.mo; sim.late += sim.ml;
+  $("c-o").textContent = fmt(sim.ord); $("c-l").textContent = fmt(sim.late); $("c-b").textContent = fmt(sim.late * S.late_bad_pct / 100);
+  ["RJ", "BA", "ES", "SC", "RS", "PE", "MG", "SP"].forEach((s) => { const n = NODES[s]; if (!n || !n.ord) return; const r = 100 * n.late / n.ord; rowMap[s].i.style.width = Math.min(100, r * 5) + "%"; rowMap[s].v.textContent = r.toFixed(1) + "%"; });
+  states.forEach((s) => { const n = NODES[s]; if (n && n.ord) n.bar.userData.h = 30 * n.late / n.ord / .15; });
+  $("prog").style.width = (100 * (sim.k + 1) / months.length) + "%";
+  sim.k++; if (sim.k >= months.length) finish(); else queueMonth(); }
+function finish() { const done = { ord: sim.ord, late: sim.late }; sim = null; $("ev").textContent = "■ SHIFT COMPLETE";
+  if (!mode) { baseline = done; showOps(); } else result(done); }
+function showOps() { $("ops").classList.add("on"); }
+const F = $("fixes");
+const order = D.fixes.slice().sort((a, b) => /Pad/.test(a.fix) - /Pad/.test(b.fix) || a.late_orders_avoided - b.late_orders_avoided);
+const COST = { "hand over": "SELLER OPS", "Rio lane": "1 LANE", "Pad": "QUICK HACK", "peak": "CARRIER $$" };
+order.forEach((f) => { const b = el("button", "fix", null, F); b.setAttribute("aria-pressed", "false"); const k = Object.keys(COST).find((c) => f.fix.indexOf(c) > -1);
+  el("div", "cost", COST[k], b); el("b", null, f.fix.replace(" (not recommended)", ""), b); el("span", null, f.what_changes, b);
+  b.addEventListener("click", () => { F.querySelectorAll(".fix").forEach((x) => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); speed = Math.max(speed, 2.5); setSpeed(2.5); startSim(f.fix); }); });
+function result(done) { const f = FIX[mode], pad = /Pad/.test(mode), best = Math.max(...D.fixes.filter((x) => !/Pad/.test(x.fix)).map((x) => x.share_of_late_pct));
+  const big = $("r-big"); big.textContent = "−" + f.share_of_late_pct.toFixed(1) + "%"; big.className = "big" + (pad ? " warn" : "");
+  $("r-txt").textContent = (pad ? "Late orders drop on paper, but only because customers are promised 6.7 more days at checkout. The parcels don't arrive any sooner. " : "")
+    + fmt(f.late_orders_avoided) + " fewer late orders across the full dataset, and up to " + fmt(f.bad_reviews_avoided_up_to) + " fewer 1-2★ reviews. " + f.what_changes + ".";
+  const g = $("r-g"); if (pad) { g.textContent = "HACK"; g.className = "grade c"; } else if (f.share_of_late_pct >= best) { g.textContent = "BEST CALL"; g.className = "grade a"; } else { g.textContent = "TRY BIGGER"; g.className = "grade b"; }
+  $("res").classList.add("on"); }
+function setSpeed(s) { speed = s; $("speed").querySelectorAll("button[data-s]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.s === s ? "true" : "false")); }
+$("speed").querySelectorAll("button[data-s]").forEach((b) => b.addEventListener("click", () => setSpeed(+b.dataset.s)));
+$("skipb").addEventListener("click", () => { if (!sim) return; while (sim) { endMonth(); } pk.forEach((p) => { p.on = false; }); });
+
+let started = false;
+function start() { if (started) return; started = true; $("intro").classList.add("off"); $("stage").classList.remove("pre");
+  if (gl) fly = { t0: performance.now(), d: reduce ? 1 : 2200, p0: camera.position.clone(), p1: new THREE.Vector3(-6, 96, 104) };
+  setTimeout(() => startSim(null), reduce ? 0 : 900); }
+$("go").addEventListener("click", start); $("intro").querySelector(".skip").addEventListener("click", () => { started = true; $("intro").classList.add("off"); $("stage").classList.remove("pre"); showOps(); });
+if (!gl) { $("intro").classList.add("off"); }
+let fly = null;
+
+function size() { if (!gl) return; const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); composer.setSize(w, h); bloom.setSize(w, h);
+  camera.aspect = w / h; camera.fov = w < 700 ? 62 : 40; camera.updateProjectionMatrix(); }
+addEventListener("resize", size); size();
+let visible = true; new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe($("stage"));
+let last = performance.now();
+const tmp = new THREE.Vector3();
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000) * speed; last = now;
+  if (sim) { sim.t += dt; if (sim.t >= MONTH_S) { sim.t -= MONTH_S; endMonth(); } }
+  if (!gl || !visible) return;
+  for (let i = 0; i < N; i++) { const p = pk[i]; if (!p.on) continue; p.t += dt; if (p.t < 0) { pos[i * 3 + 1] = -999; continue; }
+    const u = Math.min(1, p.t / p.dur), n = NODES[p.s];
+    if (n.curve) n.curve.getPoint(u, tmp); else tmp.copy(HUB).add(new THREE.Vector3(Math.cos(p.jit) * 4 * u, 3 * Math.sin(u * Math.PI), Math.sin(p.jit) * 4 * u));
+    pos.set([tmp.x, tmp.y, tmp.z], i * 3);
+    if (u >= 1) { p.on = false; pos[i * 3 + 1] = -999; if (p.late) { n.flash = 1; if (Math.random() < S.late_bad_pct / 100 * .5) storm(n.p); } } }
+  pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
+  states.forEach((s) => { const n = NODES[s]; if (!n) return; n.flash = Math.max(0, n.flash - dt * 2); n.disc.material.color.setRGB(.22 + .78 * n.flash, 1 - .77 * n.flash, .53 - .34 * n.flash);
+    const h = n.bar.userData.h || .001; n.bar.scale.y += (h - n.bar.scale.y) * .08; n.ring.scale.setScalar(1 + .3 * Math.sin(now / 300 + n.r)); });
+  stars.forEach((st) => { if (!st.on) return; st.t += dt; st.sp.position.y += dt * 9; st.sp.material.opacity = Math.max(0, 1 - st.t / 1.6); if (st.t > 1.6) { st.on = false; st.sp.visible = false; } });
+  if (fly) { const p = Math.min(1, (now - fly.t0) / fly.d), e = 1 - Math.pow(1 - p, 3); camera.position.lerpVectors(fly.p0, fly.p1, e); if (p >= 1) fly = null; }
+  controls.update(); composer.render(); }
+requestAnimationFrame(frame);
 </script>
-
-
-<!--skin-js-->
-<script>
-/* skin: nav progress, reveals and hero (tools/skins.py) */
-(function () {
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.__x = { reduce: reduce,
-    later: function (fn, ms) { if (reduce) fn(); else setTimeout(fn, ms); },
-    count: function (el, to, dec, ms, suf) {
-      var f = function (v) { return v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (suf || ""); };
-      if (reduce) { el.textContent = f(to); return; }
-      var t0 = null; requestAnimationFrame(function st(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / ms);
-        el.textContent = f(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(st); }); },
-    svg: function (tag, attrs, parent) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
-      for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; },
-    el: function (tag, cls, txt, parent) { var e = document.createElement(tag); if (cls) e.className = cls;
-      if (txt != null) e.textContent = txt; if (parent) parent.appendChild(e); return e; } };
-  var bar = document.querySelector(".xbar");
-  function onScroll() { var h = document.documentElement, m = h.scrollHeight - h.clientHeight;
-    if (bar) bar.style.transform = "scaleX(" + (m > 0 ? Math.min(1, h.scrollTop / m) : 0) + ")"; }
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
-  document.addEventListener("DOMContentLoaded", function () {
-    var items = document.querySelectorAll(".wrap > *:not(script):not(style)");
-    if (!reduce && "IntersectionObserver" in window) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("x-on"); io.unobserve(e.target); } }); },
-        { rootMargin: "0px 0px -6% 0px", threshold: 0.03 });
-      items.forEach(function (it) { it.classList.add("x-rv"); io.observe(it); });
-    }
-  });
-})();
-</script>
-
-<script>
-(function () { var X = window.__x; if (typeof D === "undefined") return;
-  var W = document.getElementById("waf"), cells = [];
-  for (var i = 0; i < 100; i++) cells.push(X.el("i", null, null, W));
-  function paint(n, mark) { cells.forEach(function (c, k) { c.className = ""; });
-    for (var k = 0; k < n; k++) (function (k) { X.later(function () { cells[k].className = "on"; }, k * 18); })(k);
-    if (mark != null && cells[mark]) X.later(function () { cells[mark].classList.add("me"); }, n * 18 + 50); }
-  var st = document.getElementById("s-t"), sb = document.getElementById("s-b"), sc = document.getElementById("s-c");
-  var gs = document.getElementById("gs"), go = document.getElementById("go");
-  gs.addEventListener("input", function () { go.textContent = gs.value + "%"; paint(+gs.value); st.textContent = "> your guess"; sb.textContent = gs.value + "%"; sc.textContent = ""; });
-  var t1 = document.getElementById("t1"), t2 = document.getElementById("t2"), p1 = document.getElementById("p1"), p2 = document.getElementById("p2");
-  function tab(n) { t1.setAttribute("aria-pressed", n === 1); t2.setAttribute("aria-pressed", n === 2); p1.hidden = n !== 1; p2.hidden = n !== 2; }
-  t1.addEventListener("click", function () { tab(1); }); t2.addEventListener("click", function () { tab(2); });
-  var actual = D.summary.bad_reviews_from_late_pct;
-  document.getElementById("lock").addEventListener("click", function () {
-    var g = +gs.value, off = Math.abs(g - actual);
-    st.textContent = "> actual: late orders cause"; X.count(sb, actual, 1, 1000, "%");
-    sc.textContent = "of all " + D.summary.bad_reviews.toLocaleString("en-US") + " 1-2★ reviews. You said " + g + "% (" + (off < 5 ? "spot on!" : "off by " + off.toFixed(1) + " pts") + "). Next: fund a fix ▸";
-    paint(Math.round(actual), Math.max(0, Math.min(99, g - 1)));
-    X.later(function () { tab(2); }, 2600);
-  });
-  var base = D.summary.late_orders, Dk = document.getElementById("disks");
-  var order = D.fixes.slice().sort(function (a, b) { return /not recommended/.test(a.fix) - /not recommended/.test(b.fix) || b.late_orders_avoided - a.late_orders_avoided; });
-  order.forEach(function (f) { var bad = /not recommended/.test(f.fix);
-    var b = X.el("button", "disk" + (bad ? " bad" : ""), null, Dk); b.setAttribute("aria-pressed", "false");
-    X.el("b", null, f.fix.replace(" (not recommended)", ""), b);
-    b.addEventListener("click", function () { Dk.querySelectorAll(".disk").forEach(function (d) { d.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true");
-      var after = Math.round(base - f.late_orders_avoided);
-      st.textContent = "> late orders: " + base.toLocaleString("en-US") + " → " + after.toLocaleString("en-US");
-      X.count(sb, f.share_of_late_pct, 1, 900, "% fewer");
-      sc.textContent = (bad ? "⚠ Works on paper but customers see longer delivery promises at checkout. " : "") + f.what_changes + ". Up to " + Math.round(f.bad_reviews_avoided_up_to).toLocaleString("en-US") + " fewer 1-2★ reviews.";
-      paint(Math.round(100 * after / base)); }); });
-})();
-</script>
-<!--/skin-js-->
 </body>
 </html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shift: what late deliveries really cost a marketplace</title>
+<meta name="description" content="A 3D ops-room game on 96,470 real Olist orders. Watch 20 months of deliveries cross Brazil, see late ones turn into 1-star reviews, then fund one fix.">
+<meta property="og:title" content="Night Shift: you run Brazil's marketplace. Can you stop the 1-star storm?">
+<meta property="og:description" content="Replay 20 months of real Olist orders, then pick the fix that cuts the most late deliveries.">
+<meta property="og:image" content="https://piku020505.github.io/olist-late-deliveries/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=VT323&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #030806; --ink: #e9ffe9; --g: #39ff88; --g2: #1c7a45; --amber: #ffb000; --red: #ff3b30; --dim: #7fa58d; --line: rgba(57,255,136,.18); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Space Grotesk", system-ui, sans-serif; }
+  a { color: inherit; } button { font: inherit; color: inherit; }
+  .px { font-family: VT323, ui-monospace, monospace; }
+  #stage { position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; }
+  #gl { position: absolute; inset: 0; z-index: 0; } #gl canvas { display: block; }
+  #stage::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65)); }
+  .hud { position: absolute; z-index: 5; pointer-events: none; } .hud > * { pointer-events: auto; }
+  .top { top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 14px 20px; gap: 12px; align-items: flex-start; }
+  .brand { font: 26px/1 VT323, monospace; color: var(--g); text-decoration: none; letter-spacing: .06em; text-shadow: 0 0 10px rgba(57,255,136,.7); }
+  .brand small { display: block; font-size: 15px; color: var(--dim); }
+  .cases { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .cases a { font: 19px VT323, monospace; text-decoration: none; padding: 3px 10px; border: 1px solid var(--line); color: var(--dim); }
+  .cases a[aria-current] { color: var(--bg); background: var(--g); border-color: var(--g); } .cases a:hover { color: var(--g); border-color: var(--g); }
+
+  .panel { background: rgba(3,12,8,.82); border: 1px solid var(--line); box-shadow: 0 0 0 1px rgba(0,0,0,.6), inset 0 0 30px rgba(57,255,136,.05); }
+  .clock { left: 20px; top: 84px; padding: 14px 18px; width: 310px; }
+  .clock .lab { font: 17px VT323, monospace; color: var(--dim); letter-spacing: .1em; }
+  .clock .m { white-space: nowrap; font: 60px/1 VT323, monospace; color: var(--g); text-shadow: 0 0 16px rgba(57,255,136,.6); }
+  .clock .ev { font: 20px VT323, monospace; color: var(--amber); min-height: 24px; }
+  .ctr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .ctr div { border-top: 1px solid var(--line); padding-top: 6px; }
+  .ctr b { display: block; font: 34px/1 VT323, monospace; } .ctr span { font-size: 12px; color: var(--dim); }
+  .ctr .r b { color: var(--red); text-shadow: 0 0 12px rgba(255,59,48,.6); }
+  .meter { margin-top: 10px; height: 10px; background: rgba(255,255,255,.06); position: relative; } .meter i { position: absolute; inset: 0 auto 0 0; background: var(--g); width: 0; }
+  .board { right: 20px; top: 84px; width: 260px; padding: 12px 14px; }
+  .board h3 { margin: 0 0 6px; font: 18px VT323, monospace; color: var(--dim); letter-spacing: .1em; font-weight: 400; }
+  .row { display: grid; grid-template-columns: 34px 1fr 52px; gap: 8px; align-items: center; font: 19px/1.25 VT323, monospace; }
+  .row .t { height: 8px; background: rgba(255,255,255,.06); } .row .t i { display: block; height: 100%; background: var(--red); transition: width .4s; }
+  .row .v { text-align: right; color: var(--amber); }
+  .legend2 { margin-top: 8px; font: 16px VT323, monospace; color: var(--dim); }
+  .legend2 i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 6px 0 0; vertical-align: middle; }
+
+  .ops { left: 50%; bottom: 18px; transform: translateX(-50%); width: min(980px, calc(100% - 40px)); padding: 14px 16px; display: none; }
+  .ops.on { display: block; animation: rise .5s cubic-bezier(.2,1.3,.3,1); } @keyframes rise { from { transform: translate(-50%, 40px); opacity: 0; } }
+  .ops h2 { font: 400 24px/1.05 "Archivo Black", sans-serif; margin: 0 0 4px; } .ops h2 em { font-style: normal; color: var(--red); }
+  .ops p.s { margin: 0 0 10px; color: var(--dim); font-size: 14px; }
+  .fixes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .fix { text-align: left; padding: 12px; background: rgba(57,255,136,.05); border: 1px solid var(--line); cursor: pointer; min-height: 112px; position: relative; transition: transform .15s, border-color .15s; }
+  .fix:hover { transform: translateY(-3px); border-color: var(--g); } .fix[aria-pressed="true"] { background: var(--g); color: var(--bg); border-color: var(--g); }
+  .fix b { display: block; font: 700 15px/1.2 "Space Grotesk", sans-serif; margin-bottom: 6px; } .fix span { font-size: 12.5px; color: var(--dim); display: block; }
+  .fix[aria-pressed="true"] span { color: #08321b; }
+  .fix .cost { font: 16px/1 VT323, monospace; color: var(--amber); margin-bottom: 6px; letter-spacing: .08em; } .fix[aria-pressed="true"] .cost { color: #08321b; }
+  .res { display: none; margin-top: 12px; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; border-top: 1px dashed var(--line); padding-top: 12px; }
+  .res.on { display: grid; }
+  .res .big { font: 64px/1 VT323, monospace; color: var(--g); text-shadow: 0 0 16px rgba(57,255,136,.6); } .res .big.warn { color: var(--amber); }
+  .res p { margin: 0; font-size: 14px; color: #cfe9d7; } .res .grade { font: 400 28px "Archivo Black", sans-serif; padding: 6px 14px; border: 3px solid currentColor; transform: rotate(-4deg); }
+  .res .grade.a { color: var(--g); } .res .grade.b { color: var(--amber); } .res .grade.c { color: var(--red); }
+  .replay { font: 20px VT323, monospace; background: none; border: 1px solid var(--g); color: var(--g); padding: 4px 12px; cursor: pointer; margin-left: 8px; }
+
+  .intro { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 24px; text-align: center; background: radial-gradient(ellipse, rgba(3,8,6,.5), rgba(3,8,6,.95)); transition: opacity .6s, visibility .6s; }
+  .intro.off { opacity: 0; visibility: hidden; }
+  .intro .k { font: 22px VT323, monospace; color: var(--amber); letter-spacing: .14em; }
+  .intro h1 { font: 400 clamp(46px, 9vw, 130px)/.88 "Archivo Black", sans-serif; margin: 10px 0 16px; letter-spacing: -.02em; }
+  .intro h1 span { color: var(--g); text-shadow: 0 0 30px rgba(57,255,136,.55); display: block; }
+  .intro p { max-width: 580px; margin: 0 auto 24px; color: #cfe9d7; font-size: 17px; }
+  .go { font: 32px VT323, monospace; letter-spacing: .1em; padding: 10px 34px; background: var(--g); color: var(--bg); border: 0; cursor: pointer; box-shadow: 0 0 40px rgba(57,255,136,.6); animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { box-shadow: 0 0 10px rgba(57,255,136,.3); } }
+  .intro .skip { display: block; margin-top: 16px; font: 19px VT323, monospace; color: var(--dim); }
+  .nogl { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 30px; color: var(--dim); z-index: 1; }
+  .speed { font: 18px VT323, monospace; margin-top: 8px; display: flex; gap: 6px; } .speed button { background: none; border: 1px solid var(--line); color: var(--dim); padding: 0 8px; cursor: pointer; }
+  .speed button[aria-pressed="true"] { color: var(--g); border-color: var(--g); }
+
+  /* story */
+  .story { padding: 0 20px; }
+  .beat { min-height: 90vh; max-width: 1100px; margin: 0 auto; display: grid; align-content: center; padding: 80px 0; }
+  .beat .k { font: 22px VT323, monospace; color: var(--amber); letter-spacing: .14em; margin-bottom: 14px; }
+  .beat h2 { font: 400 clamp(34px, 6vw, 84px)/.92 "Archivo Black", sans-serif; margin: 0 0 22px; letter-spacing: -.02em; } .beat h2 em { font-style: normal; color: var(--g); } .beat h2 .r { color: var(--red); }
+  .beat p { font-size: 19px; color: #cfe9d7; max-width: 680px; margin: 0; }
+  .rv { opacity: 0; transform: translateY(40px); transition: opacity .8s, transform .8s cubic-bezier(.2,.8,.2,1); } .rv.in { opacity: 1; transform: none; }
+  .waf2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 30px; }
+  .waf2 h3 { font: 22px VT323, monospace; color: var(--dim); font-weight: 400; margin: 0 0 10px; } .waf2 h3 b { color: var(--ink); font-size: 34px; }
+  .wf { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 320px; } .wf i { aspect-ratio: 1; background: #11261a; transition: background .3s; } .wf i.on { background: var(--red); box-shadow: 0 0 8px rgba(255,59,48,.6); }
+  .bk { display: grid; gap: 10px; margin-top: 30px; max-width: 860px; }
+  .bk div { display: grid; grid-template-columns: 150px 1fr 60px; gap: 12px; align-items: center; font: 20px VT323, monospace; }
+  .bk .t { height: 26px; background: rgba(255,255,255,.05); } .bk .t i { display: block; height: 100%; width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1); background: var(--g); } .bk .late i { background: var(--red); }
+  .stg { display: grid; gap: 14px; margin-top: 30px; max-width: 900px; }
+  .stg .l { font: 22px VT323, monospace; color: var(--dim); } .stg .tr { display: flex; height: 36px; } .stg .tr i { display: block; height: 100%; width: 0; transition: width 1.4s; }
+  .stg .h { background: #2a5a3e; } .stg .tt { background: var(--g); } .stg .late .tt { background: var(--red); }
+  .stg .tr span { font: 20px VT323, monospace; padding-left: 8px; align-self: center; white-space: nowrap; }
+  .end { text-align: center; } .end p { margin: 0 auto; } .ctas { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+  .ctas a { text-decoration: none; font: 22px VT323, monospace; padding: 8px 18px; border: 1px solid var(--g); color: var(--g); } .ctas a.p { background: var(--g); color: var(--bg); }
+  .fine { font: 17px VT323, monospace; color: var(--dim); max-width: 780px; margin: 26px auto 0; }
+  footer { text-align: center; padding: 30px 20px 50px; font: 17px VT323, monospace; color: var(--dim); }
+
+  @media (max-width: 860px) {
+    .cases { display: none; } .board { display: none; }
+    .clock { top: 62px; left: 12px; right: 12px; width: auto; padding: 10px 12px; } .clock .m { font-size: 44px; } .ctr { grid-template-columns: repeat(4, 1fr); } .ctr b { font-size: 24px; } .ctr span { font-size: 10.5px; display: block; line-height: 1.2; }
+    .ops { bottom: 10px; width: calc(100% - 20px); padding: 12px; max-height: 64vh; overflow: auto; } .fixes { grid-template-columns: 1fr 1fr; } .fix { min-height: 0; } .fix span { display: none; }
+    .res { grid-template-columns: auto 1fr; } .res .grade { display: none; } .res .big { font-size: 44px; }
+    .waf2 { grid-template-columns: 1fr; } .bk div { grid-template-columns: 104px 1fr 46px; font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .go { animation: none; } .rv { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<section id="stage" class="pre" aria-label="Night Shift, a 3D replay of Olist deliveries across Brazil">
+  <div id="gl"></div>
+  <div class="nogl" id="nogl"><p>This replay needs WebGL, which your browser has turned off. The story below has every number.</p></div>
+  <div class="hud top">
+    <a class="brand" href="https://case-files-pravin.vercel.app/">NIGHT_SHIFT.EXE<small>CASE FILES · PRAVIN KUMAR MAHATO</small></a>
+    <nav class="cases" aria-label="Case studies">
+      <a href="https://piku020505.github.io/bangalore-kitchen-gap/">Delivery kitchen</a>
+      <a href="https://piku020505.github.io/olist-late-deliveries/" aria-current="page">Late deliveries</a>
+      <a href="https://piku020505.github.io/instacart-habits/">Weekly habit</a>
+      <a href="https://piku020505.github.io/noisefit-review-roadmap/">Reviews to roadmap</a>
+      <a href="evidence.html">Full analysis</a>
+    </nav>
+  </div>
+  <div class="hud panel clock" aria-live="off">
+    <div class="lab" id="mode">REPLAY · REAL ORDERS</div>
+    <div class="m" id="mon">2017-01</div>
+    <div class="ev" id="ev"></div>
+    <div class="ctr">
+      <div><b id="c-o">0</b><span>orders delivered</span></div>
+      <div class="r"><b id="c-l">0</b><span>arrived late</span></div>
+      <div><b id="c-p">0.0%</b><span>late rate this month</span></div>
+      <div class="r"><b id="c-b">0</b><span>expected 1-2★ reviews from late orders</span></div>
+    </div>
+    <div class="meter"><i id="prog"></i></div>
+    <div class="speed" id="speed"><span style="color:var(--dim)">SPEED</span><button data-s="1" aria-pressed="true">1x</button><button data-s="2.5" aria-pressed="false">3x</button><button id="skipb">SKIP ▸▸</button></div>
+  </div>
+  <div class="hud panel board">
+    <h3>LATE RATE BY STATE · LIVE</h3>
+    <div id="rows"></div>
+    <div class="legend2"><i style="background:#39ff88"></i>on time <i style="background:#ff3b30;margin-left:10px"></i>late · <span id="spct"></span></div>
+  </div>
+  <div class="hud panel ops" id="ops">
+    <h2 id="ops-h">Board meeting. <em>6.8%</em> of orders were late, and they caused <em>32.5%</em> of all 1-2★ reviews.</h2>
+    <p class="s">You can fund one fix. Each one is sized on the real orders. Pick one and the 20 months replay with it.</p>
+    <div class="fixes" id="fixes"></div>
+    <div class="res" id="res"><div class="big" id="r-big"></div><p id="r-txt"></p><div class="grade" id="r-g"></div></div>
+  </div>
+  <div class="intro" id="intro"><div>
+    <div class="k">STRATEGY &amp; OPS CASE · 96,470 REAL OLIST ORDERS · BRAZIL 2016-2018</div>
+    <h1>You run the night shift.<span>Stop the 1★ storm.</span></h1>
+    <p>Replay 20 months of real deliveries across Brazil. Green orders arrive on time. Red ones arrive late and turn into angry reviews. Then you get one fix to fund.</p>
+    <button class="go" id="go">START SHIFT ▸</button>
+    <a class="skip" href="#story">or skip to the findings ↓</a>
+  </div></div>
+</section>
+
+<main class="story" id="story">
+  <section class="beat">
+    <div class="k rv">01 · THE PARADOX</div>
+    <h2 class="rv">Late orders are small. <span class="r">Their damage isn't.</span></h2>
+    <div class="waf2 rv">
+      <div><h3><b id="w1n"></b> of orders arrived late</h3><div class="wf" id="w1"></div></div>
+      <div><h3><b id="w2n"></b> of all 1-2★ reviews came from them</h3><div class="wf" id="w2"></div></div>
+    </div>
+  </section>
+  <section class="beat">
+    <div class="k rv">02 · THE CLIFF</div>
+    <h2 class="rv">Early or on time: fine. <span class="r">A few days late: reviews fall off a cliff.</span></h2>
+    <p class="rv">Share of orders that got a 1-2★ review, by when they arrived against the promised date.</p>
+    <div class="bk" id="bk"></div>
+  </section>
+  <section class="beat">
+    <div class="k rv">03 · WHERE THE TIME GOES</div>
+    <h2 class="rv">It's not the sellers. <em>It's the road.</em></h2>
+    <p class="rv">Median days in each stage. Sellers are a little slower on late orders, but carrier transit is almost four times longer.</p>
+    <div class="stg" id="stg"></div>
+  </section>
+  <section class="beat end">
+    <div class="k rv">04 · THE CALL</div>
+    <h2 class="rv">Plan carrier capacity for the <em>peak months.</em></h2>
+    <p class="rv">Three months (Nov 2017, Feb and Mar 2018) brought down to a typical month's late rate would remove about a third of all late orders. Making sellers hand over on time adds another fifth. Padding promise dates works on paper, but it hides the problem behind 6.7 extra days at checkout.</p>
+    <div class="ctas rv"><a class="p" href="#stage">Play again ↑</a><a href="evidence.html">Full analysis &amp; charts</a><a href="https://github.com/piku020505/olist-late-deliveries/blob/main/memo.md">Read the memo</a><a href="https://github.com/piku020505/olist-late-deliveries">Code &amp; data</a></div>
+    <p class="fine rv">Data: Olist public e-commerce dataset (Brazil, Sep 2016 to Aug 2018), delivered orders only. The replay shows the 20 months with enough volume. Dots are scaled (one dot ≈ 25 orders); counters are exact. "Expected 1-2★ reviews" applies the observed rate for late orders (62.4%). Fix sizes are upper bounds that assume a rescued order gets reviewed like an on-time one. Map positions are state capitals.</p>
+  </section>
+</main>
+<footer>Night Shift · built by Pravin Kumar Mahato · data: Olist (public, Hugging Face) · map: Natural Earth via world-atlas · 3D: three.js</footer>
+
+<script>const D = /*DATA*/null; const BR = /*BRAZIL*/null;</script>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+<script>
+(function () {
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function el(t, c, x, p) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; }
+  var S = D.summary;
+  document.getElementById("w1n").textContent = S.late_pct.toFixed(1) + "%"; document.getElementById("w2n").textContent = S.bad_reviews_from_late_pct.toFixed(1) + "%";
+  [["w1", Math.round(S.late_pct)], ["w2", Math.round(S.bad_reviews_from_late_pct)]].forEach(function (w) { var G = document.getElementById(w[0]); for (var i = 0; i < 100; i++) { var c = el("i", null, null, G); c.dataset.on = i < w[1] ? 1 : 0; } });
+  var B = document.getElementById("bk");
+  D.buckets.forEach(function (b) { var r = el("div", "rv" + (/late/.test(b.arrival) ? " late" : ""), null, B); el("span", null, b.arrival, r); var t = el("div", "t", null, r); var i = el("i", null, null, t);
+    i.dataset.w = Math.min(100, b.bad_review_pct * 1.2); el("span", null, Math.round(b.bad_review_pct) + "%", r); });
+  var G = document.getElementById("stg");
+  D.stages.forEach(function (s) { var w = el("div", "rv" + (/Late/.test(s.late) ? " late" : ""), null, G); el("div", "l", s.late + " · " + s.actual_days + " days door to door", w);
+    var tr = el("div", "tr", null, w); var h = el("i", "h", null, tr); h.dataset.w = s.handling_days * 2.6; var t = el("i", "tt", null, tr); t.dataset.w = s.transit_days * 2.6;
+    el("span", null, "seller " + s.handling_days + "d · carrier " + s.transit_days + "d", tr); });
+  function show(e) { e.classList.add("in");
+    e.querySelectorAll("[data-w]").forEach(function (i) { i.style.width = i.dataset.w + "%"; });
+    e.querySelectorAll(".wf i").forEach(function (c, k) { if (+c.dataset.on) setTimeout(function () { c.classList.add("on"); }, reduce ? 0 : k * 25); }); }
+  var items = document.querySelectorAll(".rv");
+  if (reduce || !("IntersectionObserver" in window)) { items.forEach(show); return; }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }); }, { threshold: .2 });
+  items.forEach(function (i) { io.observe(i); });
+})();
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const el = (t, c, x, p) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; };
+const fmt = (n) => Math.round(n).toLocaleString("en-US");
+const S = D.summary;
+const CAP = { AC: [-67.81, -9.97], AL: [-35.73, -9.67], AM: [-60.02, -3.12], AP: [-51.07, 0.03], BA: [-38.5, -12.97], CE: [-38.54, -3.73], DF: [-47.88, -15.79], ES: [-40.31, -20.32],
+  GO: [-49.25, -16.68], MA: [-44.3, -2.53], MG: [-43.94, -19.92], MS: [-54.62, -20.47], MT: [-56.1, -15.6], PA: [-48.5, -1.46], PB: [-34.86, -7.12], PE: [-34.88, -8.05],
+  PI: [-42.8, -5.09], PR: [-49.27, -25.43], RJ: [-43.17, -22.91], RN: [-35.21, -5.79], RO: [-63.9, -8.76], RR: [-60.67, 2.82], RS: [-51.23, -30.03], SC: [-48.55, -27.59],
+  SE: [-37.07, -10.91], SP: [-46.63, -23.55], TO: [-48.33, -10.18] };
+$("spct").textContent = D.seller_sp_pct + "% of orders ship from São Paulo sellers";
+
+// ---- data model: month x state
+const months = D.months, states = Object.keys(D.states);
+const MS = {}; D.monthState.forEach(([m, s, o, l]) => { (MS[m] = MS[m] || {})[s] = [o, l]; });
+const FIX = {};
+D.fixes.forEach((f) => { FIX[f.fix] = f; });
+const lateRJ = months.reduce((a, m) => a + ((MS[m] || {}).RJ || [0, 0])[1], 0);
+function lateFor(m, s, mode) { const c = (MS[m] || {})[s]; if (!c) return 0; const [o, l] = c;
+  if (!mode) return l; const f = FIX[mode];
+  if (/hand over/.test(mode)) return l * (1 - f.share_of_late_pct / 100);
+  if (/Pad/.test(mode)) return l * (1 - f.share_of_late_pct / 100);
+  if (/Rio lane/.test(mode)) return s === "RJ" ? Math.max(0, l - f.late_orders_avoided * l / lateRJ) : l;
+  if (/peak/.test(mode)) { const worst = (f.what_changes.match(/\d{4}-\d{2}/g) || []); if (worst.indexOf(m) > -1) { const tot = Object.values(MS[m]).reduce((a, v) => a + v[0], 0), totL = Object.values(MS[m]).reduce((a, v) => a + v[1], 0);
+      const target = tot * D.peak_target / 100; return totL > target ? l * target / totL : l; } return l; }
+  return l; }
+
+// ---- scene
+let gl = true; try { const t = document.createElement("canvas"); gl = !!(t.getContext("webgl2") || t.getContext("webgl")); } catch (e) { gl = false; }
+if (!gl) $("nogl").style.display = "grid";
+const host = $("gl");
+const renderer = gl ? new THREE.WebGLRenderer({ antialias: true }) : null;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x030806); scene.fog = new THREE.Fog(0x030806, 140, 320);
+const camera = new THREE.PerspectiveCamera(40, 1, .1, 800);
+camera.position.set(-10, 150, 150);
+let controls, composer, bloom;
+if (gl) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; host.appendChild(renderer.domElement);
+  controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.enableZoom = false; controls.enablePan = false;
+  controls.maxPolarAngle = 1.2; controls.minPolarAngle = .25; controls.autoRotate = !reduce; controls.autoRotateSpeed = .25;
+  if (matchMedia("(pointer: coarse)").matches) { controls.enableRotate = false; renderer.domElement.style.touchAction = "pan-y"; }
+  composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .85, .5, .2); composer.addPass(bloom); composer.addPass(new OutputPass());
+}
+const LON0 = -52, LAT0 = -14, KX = 2.6;
+const P = (lon, lat) => new THREE.Vector3((lon - LON0) * KX, 0, -(lat - LAT0) * KX);
+controls && controls.target.set(0, 0, 4);
+
+// Brazil: extruded body + glowing outline
+const shapes = BR.map((ring) => { const sh = new THREE.Shape(); ring.forEach(([x, y], i) => { const v = P(x, y); i ? sh.lineTo(v.x, -v.z) : sh.moveTo(v.x, -v.z); }); return sh; });
+const land = new THREE.Mesh(new THREE.ExtrudeGeometry(shapes, { depth: 2, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0x07180f, emissive: 0x0a3a20, emissiveIntensity: .5, roughness: .8 }));
+land.rotation.x = -Math.PI / 2; land.position.y = -2; scene.add(land);
+BR.forEach((ring) => { const g = new THREE.BufferGeometry().setFromPoints(ring.map(([x, y]) => P(x, y).setY(.05)));
+  scene.add(new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: 0x39ff88 }))); });
+// grid floor
+const grid = new THREE.GridHelper(420, 70, 0x0f3d24, 0x0b2a19); grid.position.y = -2.1; scene.add(grid);
+scene.add(new THREE.HemisphereLight(0x5effa8, 0x020403, .7)); const dl = new THREE.DirectionalLight(0xffffff, .8); dl.position.set(40, 90, 30); scene.add(dl);
+
+// state nodes
+const NODES = {};
+const tot = {}; D.stateTotals.forEach((r) => { tot[r.customer_state] = r; });
+const maxO = Math.max(...D.stateTotals.map((r) => r.orders));
+states.forEach((s) => { if (!CAP[s]) return; const p = P(...CAP[s]); const r = .7 + 2.6 * Math.sqrt((tot[s] || { orders: 1 }).orders / maxO);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .4, 32), new THREE.MeshBasicMaterial({ color: 0x39ff88 })); disc.position.copy(p).setY(.2); scene.add(disc);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r + .3, r + .6, 40), new THREE.MeshBasicMaterial({ color: 0x39ff88, transparent: true, opacity: .5, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.copy(p).setY(.3); scene.add(ring);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(.9, 1, .9), new THREE.MeshBasicMaterial({ color: 0xff3b30 })); bar.geometry.translate(0, .5, 0); bar.position.copy(p); bar.scale.y = .001; scene.add(bar);
+  NODES[s] = { p, disc, ring, bar, r, late: 0, ord: 0, flash: 0 }; });
+const HUB = NODES.SP.p;
+
+// packets: points travelling along arcs SP -> state
+const N = 2600, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), pk = [];
+for (let i = 0; i < N; i++) { pk.push({ on: false }); pos[i * 3 + 1] = -999; }
+const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pos, 3)); pg.setAttribute("color", new THREE.BufferAttribute(col, 3));
+scene.add(new THREE.Points(pg, new THREE.PointsMaterial({ size: 1.1, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+// arc guide lines (faint)
+states.forEach((s) => { if (s === "SP" || !NODES[s]) return; const a = HUB, b = NODES[s].p, h = 4 + a.distanceTo(b) * .35;
+  const c = new THREE.QuadraticBezierCurve3(a.clone(), a.clone().lerp(b, .5).setY(h), b.clone());
+  NODES[s].curve = c; scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(40)), new THREE.LineBasicMaterial({ color: 0x1c7a45, transparent: true, opacity: .35 }))); });
+NODES.SP.curve = null;
+let free = 0;
+function launch(s, late, delay) { for (let k = 0; k < N; k++) { const i = (free + k) % N; if (!pk[i].on) { free = i + 1;
+      Object.assign(pk[i], { on: true, s, late, t: -delay, dur: s === "SP" ? .6 : 1.1 + (late ? .9 : 0) + Math.random() * .4, jit: Math.random() * 6.28 });
+      const c = late ? [1, .23, .19] : [.22, 1, .53]; col.set(c, i * 3); return; } } }
+// review "storm" sprites: red stars rising from states
+const starTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#ff3b30"; x.font = "bold 54px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("★", 32, 34); return new THREE.CanvasTexture(c); })();
+const stars = []; for (let i = 0; i < 160; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.setScalar(2.2); sp.visible = false; scene.add(sp); stars.push({ sp, t: 0, on: false }); }
+let sfree = 0;
+function storm(p) { const s = stars[sfree++ % stars.length]; s.on = true; s.t = 0; s.sp.visible = true; s.sp.position.copy(p).add(new THREE.Vector3((Math.random() - .5) * 3, 1, (Math.random() - .5) * 3)); }
+
+// ---- simulation
+const DOT = 25, MONTH_S = 1.15;
+let sim = null, speed = 1, mode = null, baseline = null;
+const EVENTS = { "2017-11": "▲ BLACK FRIDAY MONTH" };
+const rowsEl = $("rows"), rowMap = {};
+["RJ", "BA", "ES", "SC", "RS", "PE", "MG", "SP"].forEach((s) => { const r = el("div", "row", null, rowsEl); el("span", null, s, r); const t = el("div", "t", null, r); const i = el("i", null, null, t); const v = el("span", "v", "–", r); rowMap[s] = { i, v }; });
+function startSim(m) {
+  mode = m; sim = { k: 0, t: 0, ord: 0, late: 0, acc: {} }; $("mode").textContent = m ? "REPLAY WITH FIX · " + m.replace(" (not recommended)", "").toUpperCase() : "REPLAY · REAL ORDERS";
+  states.forEach((s) => { if (NODES[s]) { NODES[s].late = 0; NODES[s].ord = 0; NODES[s].bar.scale.y = .001; } });
+  $("res").classList.remove("on"); queueMonth(); }
+function queueMonth() { const m = months[sim.k]; $("mon").textContent = m; $("ev").textContent = EVENTS[m] || "";
+  const ms = MS[m] || {}; let o = 0, l = 0;
+  states.forEach((s) => { const c = ms[s]; if (!c || !NODES[s]) return; const L = lateFor(m, s, mode); o += c[0]; l += L;
+    const nOn = Math.round((c[0] - L) / DOT + Math.random() * .5), nL = (L / DOT) % 1 > Math.random() ? Math.ceil(L / DOT) : Math.floor(L / DOT);
+    for (let i = 0; i < nOn; i++) launch(s, false, Math.random() * MONTH_S * .9);
+    for (let i = 0; i < nL; i++) launch(s, true, Math.random() * MONTH_S * .9);
+    NODES[s]._m = [c[0], L]; });
+  sim.mo = o; sim.ml = l;
+  if (l / o > 2 * D.peak_target / 100) $("ev").textContent = "▲ LATE SPIKE: " + (100 * l / o).toFixed(1) + "% OF ORDERS LATE";
+  if (mode && /peak/.test(mode) && /2017-11|2018-02|2018-03/.test(m)) $("ev").textContent = "✓ EXTRA CARRIER CAPACITY BOOKED";
+  $("c-p").textContent = (100 * l / o).toFixed(1) + "%"; $("c-p").style.color = l / o > .08 ? "var(--red)" : "var(--g)"; }
+function endMonth() { states.forEach((s) => { const n = NODES[s]; if (n && n._m) { n.ord += n._m[0]; n.late += n._m[1]; n._m = null; } });
+  sim.ord += sim.mo; sim.late += sim.ml;
+  $("c-o").textContent = fmt(sim.ord); $("c-l").textContent = fmt(sim.late); $("c-b").textContent = fmt(sim.late * S.late_bad_pct / 100);
+  ["RJ", "BA", "ES", "SC", "RS", "PE", "MG", "SP"].forEach((s) => { const n = NODES[s]; if (!n || !n.ord) return; const r = 100 * n.late / n.ord; rowMap[s].i.style.width = Math.min(100, r * 5) + "%"; rowMap[s].v.textContent = r.toFixed(1) + "%"; });
+  states.forEach((s) => { const n = NODES[s]; if (n && n.ord) n.bar.userData.h = 30 * n.late / n.ord / .15; });
+  $("prog").style.width = (100 * (sim.k + 1) / months.length) + "%";
+  sim.k++; if (sim.k >= months.length) finish(); else queueMonth(); }
+function finish() { const done = { ord: sim.ord, late: sim.late }; sim = null; $("ev").textContent = "■ SHIFT COMPLETE";
+  if (!mode) { baseline = done; showOps(); } else result(done); }
+function showOps() { $("ops").classList.add("on"); }
+const F = $("fixes");
+const order = D.fixes.slice().sort((a, b) => /Pad/.test(a.fix) - /Pad/.test(b.fix) || a.late_orders_avoided - b.late_orders_avoided);
+const COST = { "hand over": "SELLER OPS", "Rio lane": "1 LANE", "Pad": "QUICK HACK", "peak": "CARRIER $$" };
+order.forEach((f) => { const b = el("button", "fix", null, F); b.setAttribute("aria-pressed", "false"); const k = Object.keys(COST).find((c) => f.fix.indexOf(c) > -1);
+  el("div", "cost", COST[k], b); el("b", null, f.fix.replace(" (not recommended)", ""), b); el("span", null, f.what_changes, b);
+  b.addEventListener("click", () => { F.querySelectorAll(".fix").forEach((x) => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); speed = Math.max(speed, 2.5); setSpeed(2.5); startSim(f.fix); }); });
+function result(done) { const f = FIX[mode], pad = /Pad/.test(mode), best = Math.max(...D.fixes.filter((x) => !/Pad/.test(x.fix)).map((x) => x.share_of_late_pct));
+  const big = $("r-big"); big.textContent = "−" + f.share_of_late_pct.toFixed(1) + "%"; big.className = "big" + (pad ? " warn" : "");
+  $("r-txt").textContent = (pad ? "Late orders drop on paper, but only because customers are promised 6.7 more days at checkout. The parcels don't arrive any sooner. " : "")
+    + fmt(f.late_orders_avoided) + " fewer late orders across the full dataset, and up to " + fmt(f.bad_reviews_avoided_up_to) + " fewer 1-2★ reviews. " + f.what_changes + ".";
+  const g = $("r-g"); if (pad) { g.textContent = "HACK"; g.className = "grade c"; } else if (f.share_of_late_pct >= best) { g.textContent = "BEST CALL"; g.className = "grade a"; } else { g.textContent = "TRY BIGGER"; g.className = "grade b"; }
+  $("res").classList.add("on"); }
+function setSpeed(s) { speed = s; $("speed").querySelectorAll("button[data-s]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.s === s ? "true" : "false")); }
+$("speed").querySelectorAll("button[data-s]").forEach((b) => b.addEventListener("click", () => setSpeed(+b.dataset.s)));
+$("skipb").addEventListener("click", () => { if (!sim) return; while (sim) { endMonth(); } pk.forEach((p) => { p.on = false; }); });
+
+let started = false;
+function start() { if (started) return; started = true; $("intro").classList.add("off"); $("stage").classList.remove("pre");
+  if (gl) fly = { t0: performance.now(), d: reduce ? 1 : 2200, p0: camera.position.clone(), p1: new THREE.Vector3(-6, 96, 104) };
+  setTimeout(() => startSim(null), reduce ? 0 : 900); }
+$("go").addEventListener("click", start); $("intro").querySelector(".skip").addEventListener("click", () => { started = true; $("intro").classList.add("off"); $("stage").classList.remove("pre"); showOps(); });
+if (!gl) { $("intro").classList.add("off"); }
+let fly = null;
+
+function size() { if (!gl) return; const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); composer.setSize(w, h); bloom.setSize(w, h);
+  camera.aspect = w / h; camera.fov = w < 700 ? 62 : 40; camera.updateProjectionMatrix(); }
+addEventListener("resize", size); size();
+let visible = true; new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe($("stage"));
+let last = performance.now();
+const tmp = new THREE.Vector3();
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000) * speed; last = now;
+  if (sim) { sim.t += dt; if (sim.t >= MONTH_S) { sim.t -= MONTH_S; endMonth(); } }
+  if (!gl || !visible) return;
+  for (let i = 0; i < N; i++) { const p = pk[i]; if (!p.on) continue; p.t += dt; if (p.t < 0) { pos[i * 3 + 1] = -999; continue; }
+    const u = Math.min(1, p.t / p.dur), n = NODES[p.s];
+    if (n.curve) n.curve.getPoint(u, tmp); else tmp.copy(HUB).add(new THREE.Vector3(Math.cos(p.jit) * 4 * u, 3 * Math.sin(u * Math.PI), Math.sin(p.jit) * 4 * u));
+    pos.set([tmp.x, tmp.y, tmp.z], i * 3);
+    if (u >= 1) { p.on = false; pos[i * 3 + 1] = -999; if (p.late) { n.flash = 1; if (Math.random() < S.late_bad_pct / 100 * .5) storm(n.p); } } }
+  pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
+  states.forEach((s) => { const n = NODES[s]; if (!n) return; n.flash = Math.max(0, n.flash - dt * 2); n.disc.material.color.setRGB(.22 + .78 * n.flash, 1 - .77 * n.flash, .53 - .34 * n.flash);
+    const h = n.bar.userData.h || .001; n.bar.scale.y += (h - n.bar.scale.y) * .08; n.ring.scale.setScalar(1 + .3 * Math.sin(now / 300 + n.r)); });
+  stars.forEach((st) => { if (!st.on) return; st.t += dt; st.sp.position.y += dt * 9; st.sp.material.opacity = Math.max(0, 1 - st.t / 1.6); if (st.t > 1.6) { st.on = false; st.sp.visible = false; } });
+  if (fly) { const p = Math.min(1, (now - fly.t0) / fly.d), e = 1 - Math.pow(1 - p, 3); camera.position.lerpVectors(fly.p0, fly.p1, e); if (p >= 1) fly = null; }
+  controls.update(); composer.render(); }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
