@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What late deliveries cost a marketplace</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #12151a; --panel: #1a1f26; --line: #2a313b; --ink: #eef1f4; --ink2: #9aa4b1; --grid: #262c35;
+    --blue: #338ced; --orange: #e76624; --muted: #4a525e;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { color-scheme: light; --bg: #f4f5f7; --panel: #fff; --line: #dfe2e7; --ink: #15191e; --ink2: #5c6570;
+            --grid: #eceef1; --blue: #257de0; --orange: #f47230; --muted: #c3c8cf; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15.5px/1.6 Inter, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px 80px; }
+  .tag { display: inline-block; font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em;
+         color: var(--orange); border: 1px solid var(--orange); padding: 5px 8px; border-radius: 4px; }
+  h1 { font-size: 36px; line-height: 1.15; margin: 16px 0 10px; letter-spacing: -.01em; max-width: 820px; }
+  h2 { font-size: 21px; margin: 52px 0 6px; }
+  .lede { color: var(--ink2); font-size: 17px; max-width: 760px; margin: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 28px 0 0; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  .kpi .n { font: 600 34px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .kpi .n small { font-size: 15px; color: var(--ink2); font-weight: 400; }
+  .kpi .l { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 10px; position: relative; }
+  .sub { color: var(--ink2); max-width: 780px; margin: 0 0 16px; }
+  .rec { border-left: 3px solid var(--orange); padding: 4px 0 4px 16px; margin: 26px 0 0; font-size: 17px; max-width: 820px; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 13px; line-height: 1.45;
+         padding: 8px 10px; border-radius: 6px; opacity: 0; max-width: 260px; z-index: 5; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; color: var(--ink2); font-size: 14px; }
+  select { font: inherit; font-size: 14px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+  .legend { display: inline-flex; gap: 16px; font-size: 13.5px; color: var(--ink); }
+  .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .sim { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .lever { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .lever h3 { margin: 0 0 2px; font-size: 15.5px; }
+  .lever p { margin: 0 0 10px; color: var(--ink2); font-size: 13.5px; }
+  .lever input[type=range] { width: 100%; accent-color: var(--blue); }
+  .lever .val { font: 600 13px ui-monospace, Menlo, monospace; color: var(--ink); }
+  .out { font: 600 24px/1.2 ui-monospace, Menlo, monospace; margin-top: 8px; }
+  .out small { display: block; font: 400 13px/1.5 Inter, sans-serif; color: var(--ink2); margin-top: 2px; }
+  .lever.no { border-style: dashed; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--ink2); font-weight: 500; font-size: 13px; }
+  td.n, th.n { text-align: right; font-family: ui-monospace, Menlo, monospace; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  ul li, ol li { margin: 6px 0; }
+  a { color: var(--blue); }
+  footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 13.5px; }
+  @media (max-width: 760px) { .kpis, .sim, .grid2 { grid-template-columns: 1fr; } h1 { font-size: 28px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">STRATEGY &amp; OPS CASE · OLIST MARKETPLACE</span>
+  <h1>What late deliveries really cost a marketplace, and which fix to fund first</h1>
+  <p class="lede">96,470 delivered orders from Olist, a Brazilian marketplace, 2016 to 2018. Every number on this page comes from those orders.</p>
+  <div class="kpis" id="kpis"></div>
+  <p class="rec"><b>Recommendation:</b> fund a peak-season carrier plan first, starting with the São Paulo → Rio lane, and enforce seller handover deadlines alongside it. Don't pad delivery promises across the board.</p>
+
+  <h2>A late order is a bad review waiting to happen</h2>
+  <p class="sub">Share of orders rated 1 or 2 stars, grouped by when the order arrived compared with the date promised at checkout.</p>
+  <div class="panel" id="p1"><svg id="buckets" width="100%" viewBox="0 0 980 330" role="img" aria-label="Bad review rate by arrival versus promise"></svg><div class="tip" id="t1"></div></div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="panel"><b>But customers still come back</b><p class="sub" style="margin:6px 0 4px" id="repeatText"></p></div>
+    <div class="panel"><b>The delay happens with the carrier</b><table id="stages" style="margin:6px 0 8px"></table></div>
+  </div>
+
+  <h2>Lateness came in waves</h2>
+  <p class="sub">Late rate by month of purchase. Pick a destination state to compare it with the rest of the country. Hover to read the values.</p>
+  <div class="row">Destination state <select id="stateSel"></select><span class="legend"><span><span class="sw" style="background:var(--orange)"></span><span id="legA">Rio de Janeiro</span></span><span><span class="sw" style="background:var(--blue)"></span>All other states</span></span></div>
+  <div class="panel" id="p2"><svg id="months" width="100%" viewBox="0 0 980 340" role="img" aria-label="Monthly late rate, chosen state versus the rest"></svg><div class="tip" id="t2"></div></div>
+
+  <h2>Size the fixes yourself</h2>
+  <p class="sub">Move the sliders to set how well each fix works. The results count the late orders it would have prevented in the real 2016-2018 data. "Bad reviews avoided" assumes a fixed order gets reviewed like an on-time one, so it's an upper bound. The fixes overlap, so don't add them up.</p>
+  <div class="sim" id="sim"></div>
+
+  <h2>What I'd do next quarter</h2>
+  <ol>
+    <li><b>Peak playbook.</b> Agree surge capacity and a backup carrier for São Paulo → Rio and the São Paulo → Northeast lanes before November. Track the weekly late rate by destination so a lane that starts breaking gets caught within days.</li>
+    <li><b>Enforce handover deadlines.</b> Flag sellers who keep missing them and nudge them first. It's cheap and doesn't depend on carriers.</li>
+    <li><b>Get ahead of the review.</b> About two thirds of written 1 and 2 star reviews mention delivery. A proactive message when an order slips past its date costs very little.</li>
+  </ol>
+  <h2>Limits</h2>
+  <ul>
+    <li>Orders that never arrived (about 3%) are left out, so the real damage is somewhat higher.</li>
+    <li>The data doesn't say why the waves happened. That needs carrier-side data.</li>
+    <li>There's no checkout data, so the conversion cost of longer promise dates can't be measured here.</li>
+  </ul>
+  <footer>Data: Olist Brazilian E-Commerce public dataset (Kaggle). Code, memo and every table: <a href="https://github.com/piku020505/olist-late-deliveries">github.com/piku020505/olist-late-deliveries</a>. By Pravin Kumar Mahato.</footer>
+</div>
+<script>
+const D = {"summary":{"delivered_orders":96470,"first_purchase":"2016-09-15","last_purchase":"2018-08-29","late_orders":6534,"late_pct":6.77,"late_item_value_brl":985924.34,"median_promised_days":23.23,"median_actual_days":10.22,"late_avg_score":2.27,"ontime_avg_score":4.29,"late_bad_pct":62.42,"ontime_bad_pct":9.27,"bad_reviews":12272,"bad_reviews_from_late_pct":32.46,"bad_reviews_with_text":9234,"bad_text_mentions_delivery_pct":64.91,"repeat_diff_pp":-0.5,"repeat_diff_low_pp":-1.04,"repeat_diff_high_pp":0.03,"late_orders_with_missed_handover_pct":27.76,"sellers_total":2960,"sellers_for_half_of_late":98},"buckets":[{"arrival":"15+ days early","orders":34771,"avg_score":4.32,"bad_review_pct":9.04},{"arrival":"8-14 days early","orders":36158,"avg_score":4.31,"bad_review_pct":8.9},{"arrival":"1-7 days early","orders":17234,"avg_score":4.2,"bad_review_pct":10.24},{"arrival":"On the day","orders":1280,"avg_score":4.03,"bad_review_pct":12.42},{"arrival":"1-3 days late","orders":1852,"avg_score":3.29,"bad_review_pct":32.13},{"arrival":"4-7 days late","orders":1748,"avg_score":2.1,"bad_review_pct":67.68},{"arrival":"8-14 days late","orders":1446,"avg_score":1.67,"bad_review_pct":80.15},{"arrival":"15+ days late","orders":1335,"avg_score":1.72,"bad_review_pct":78.35}],"months":["2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08"],"monthState":[["2017-01","AC",2,0],["2017-01","AL",2,0],["2017-01","BA",24,1],["2017-01","CE",8,1],["2017-01","DF",13,2],["2017-01","ES",9,1],["2017-01","GO",18,0],["2017-01","MA",6,1],["2017-01","MG",102,0],["2017-01","MS",1,0],["2017-01","MT",9,0],["2017-01","PA",10,0],["2017-01","PB",2,0],["2017-01","PE",9,1],["2017-01","PI",7,0],["2017-01","PR",62,2],["2017-01","RJ",91,3],["2017-01","RN",5,0],["2017-01","RO",3,0],["2017-01","RS",52,1],["2017-01","SC",26,1],["2017-01","SE",4,0],["2017-01","SP",283,8],["2017-01","TO",2,0],["2017-02","AC",3,0],["2017-02","AL",12,1],["2017-02","AM",8,0],["2017-02","AP",2,0],["2017-02","BA",58,5],["2017-02","CE",13,1],["2017-02","DF",21,0],["2017-02","ES",31,2],["2017-02","GO",24,1],["2017-02","MA",11,0],["2017-02","MG",241,2],["2017-02","MS",11,0],["2017-02","MT",17,0],["2017-02","PA",24,0],["2017-02","PB",11,1],["2017-02","PE",20,1],["2017-02","PI",10,0],["2017-02","PR",110,3],["2017-02","RJ",230,8],["2017-02","RN",8,0],["2017-02","RO",9,0],["2017-02","RR",2,0],["2017-02","RS",100,3],["2017-02","SC",57,3],["2017-02","SE",12,0],["2017-02","SP",601,18],["2017-02","TO",7,0],["2017-03","AC",2,0],["2017-03","AL",10,2],["2017-03","AM",5,0],["2017-03","AP",3,2],["2017-03","BA",87,7],["2017-03","CE",26,8],["2017-03","DF",54,0],["2017-03","ES",47,0],["2017-03","GO",47,0],["2017-03","MA",22,4],["2017-03","MG",343,8],["2017-03","MS",19,0],["2017-03","MT",16,4],["2017-03","PA",35,3],["2017-03","PB",16,1],["2017-03","PE",36,1],["2017-03","PI",13,3],["2017-03","PR",121,5],["2017-03","RJ",370,16],["2017-03","RN",13,3],["2017-03","RO",16,2],["2017-03","RR",2,1],["2017-03","RS",144,2],["2017-03","SC",104,19],["2017-03","SE",22,3],["2017-03","SP",966,22],["2017-03","TO",7,0],["2017-04","AC",5,0],["2017-04","AL",21,8],["2017-04","AM",13,0],["2017-04","BA",84,12],["2017-04","CE",42,5],["2017-04","DF",34,0],["2017-04","ES",45,2],["2017-04","GO",38,3],["2017-04","MA",25,1],["2017-04","MG",266,7],["2017-04","MS",15,1],["2017-04","MT",25,2],["2017-04","PA",36,0],["2017-04","PB",20,3],["2017-04","PE",36,3],["2017-04","PI",11,0],["2017-04","PR",112,3],["2017-04","RJ",325,21],["2017-04","RN",10,0],["2017-04","RO",7,1],["2017-04","RR",2,0],["2017-04","RS",132,3],["2017-04","SC",100,9],["2017-04","SE",13,4],["2017-04","SP",873,61],["2017-04","TO",13,2],["2017-05","AC",8,0],["2017-05","AL",26,2],["2017-05","AM",8,1],["2017-05","AP",4,0],["2017-05","BA",119,4],["2017-05","CE",62,1],["2017-05","DF",60,0],["2017-05","ES",90,3],["2017-05","GO",83,3],["2017-05","MA",31,0],["2017-05","MG",412,7],["2017-05","MS",26,0],["2017-05","MT",37,1],["2017-05","PA",35,1],["2017-05","PB",17,1],["2017-05","PE",63,1],["2017-05","PI",23,0],["2017-05","PR",206,2],["2017-05","RJ",466,13],["2017-05","RN",17,0],["2017-05","RO",8,0],["2017-05","RR",2,0],["2017-05","RS",205,1],["2017-05","SC",146,7],["2017-05","SE",11,0],["2017-05","SP",1363,58],["2017-05","TO",17,0],["2017-06","AC",4,0],["2017-06","AL",10,3],["2017-06","AM",1,0],["2017-06","AP",2,0],["2017-06","BA",103,8],["2017-06","CE",44,0],["2017-06","DF",69,1],["2017-06","ES",79,5],["2017-06","GO",73,3],["2017-06","MA",15,0],["2017-06","MG",356,5],["2017-06","MS",27,0],["2017-06","MT",24,1],["2017-06","PA",36,2],["2017-06","PB",22,2],["2017-06","PE",41,2],["2017-06","PI",14,0],["2017-06","PR",167,2],["2017-06","RJ",399,13],["2017-06","RN",12,1],["2017-06","RO",10,0],["2017-06","RR",3,0],["2017-06","RS",215,1],["2017-06","SC",109,4],["2017-06","SE",8,0],["2017-06","SP",1284,42],["2017-06","TO",8,0],["2017-07","AC",5,0],["2017-07","AL",15,7],["2017-07","AM",5,0],["2017-07","AP",1,0],["2017-07","BA",144,7],["2017-07","CE",53,0],["2017-07","DF",75,0],["2017-07","ES",81,3],["2017-07","GO",77,3],["2017-07","MA",37,0],["2017-07","MG",435,4],["2017-07","MS",24,0],["2017-07","MT",37,0],["2017-07","PA",36,3],["2017-07","PB",26,5],["2017-07","PE",70,13],["2017-07","PI",20,1],["2017-07","PR",195,1],["2017-07","RJ",547,17],["2017-07","RN",27,3],["2017-07","RO",10,0],["2017-07","RR",1,0],["2017-07","RS",242,6],["2017-07","SC",152,7],["2017-07","SE",13,0],["2017-07","SP",1543,28],["2017-07","TO",1,0],["2017-08","AC",4,0],["2017-08","AL",17,3],["2017-08","AM",5,0],["2017-08","AP",3,0],["2017-08","BA",152,5],["2017-08","CE",73,1],["2017-08","DF",83,1],["2017-08","ES",94,4],["2017-08","GO",89,2],["2017-08","MA",38,2],["2017-08","MG",459,11],["2017-08","MS",24,0],["2017-08","MT",38,0],["2017-08","PA",57,0],["2017-08","PB",16,1],["2017-08","PE",83,12],["2017-08","PI",20,0],["2017-08","PR",220,0],["2017-08","RJ",537,16],["2017-08","RN",20,2],["2017-08","RO",14,0],["2017-08","RS",296,22],["2017-08","SC",152,4],["2017-08","SE",19,2],["2017-08","SP",1665,34],["2017-08","TO",15,0],["2017-09","AC",5,1],["2017-09","AL",19,8],["2017-09","AM",9,0],["2017-09","AP",2,0],["2017-09","BA",167,28],["2017-09","CE",74,2],["2017-09","DF",94,7],["2017-09","ES",93,4],["2017-09","GO",84,2],["2017-09","MA",41,3],["2017-09","MG",493,5],["2017-09","MS",32,0],["2017-09","MT",34,2],["2017-09","PA",41,5],["2017-09","PB",25,7],["2017-09","PE",74,6],["2017-09","PI",22,1],["2017-09","PR",176,1],["2017-09","RJ",591,30],["2017-09","RN",23,3],["2017-09","RO",16,0],["2017-09","RR",1,0],["2017-09","RS",273,5],["2017-09","SC",153,11],["2017-09","SE",16,2],["2017-09","SP",1576,49],["2017-09","TO",16,0],["2017-10","AC",5,0],["2017-10","AL",28,2],["2017-10","AM",3,0],["2017-10","AP",3,0],["2017-10","BA",158,16],["2017-10","CE",63,3],["2017-10","DF",92,3],["2017-10","ES",100,5],["2017-10","GO",106,2],["2017-10","MA",48,12],["2017-10","MG",542,5],["2017-10","MS",33,2],["2017-10","MT",50,1],["2017-10","PA",52,3],["2017-10","PB",28,0],["2017-10","PE",77,5],["2017-10","PI",23,0],["2017-10","PR",198,6],["2017-10","RJ",654,45],["2017-10","RN",23,1],["2017-10","RO",13,0],["2017-10","RR",3,1],["2017-10","RS",244,5],["2017-10","SC",174,8],["2017-10","SE",22,6],["2017-10","SP",1723,56],["2017-10","TO",13,0],["2017-11","AC",5,1],["2017-11","AL",26,5],["2017-11","AM",10,0],["2017-11","AP",4,0],["2017-11","BA",243,36],["2017-11","CE",103,27],["2017-11","DF",157,18],["2017-11","ES",168,34],["2017-11","GO",153,20],["2017-11","MA",53,28],["2017-11","MG",922,66],["2017-11","MS",44,4],["2017-11","MT",73,9],["2017-11","PA",69,10],["2017-11","PB",27,5],["2017-11","PE",125,15],["2017-11","PI",31,15],["2017-11","PR",365,32],["2017-11","RJ",1012,263],["2017-11","RN",41,8],["2017-11","RO",17,0],["2017-11","RR",2,1],["2017-11","RS",409,52],["2017-11","SC",288,43],["2017-11","SE",26,7],["2017-11","SP",2898,202],["2017-11","TO",17,3],["2017-12","AC",5,0],["2017-12","AL",12,0],["2017-12","AM",6,0],["2017-12","AP",4,0],["2017-12","BA",188,24],["2017-12","CE",79,6],["2017-12","DF",129,6],["2017-12","ES",108,7],["2017-12","GO",125,9],["2017-12","MA",40,5],["2017-12","MG",669,23],["2017-12","MS",34,2],["2017-12","MT",49,5],["2017-12","PA",58,4],["2017-12","PB",37,4],["2017-12","PE",101,8],["2017-12","PI",23,3],["2017-12","PR",260,13],["2017-12","RJ",746,179],["2017-12","RN",30,2],["2017-12","RO",11,0],["2017-12","RS",278,28],["2017-12","SC",192,8],["2017-12","SE",20,3],["2017-12","SP",2295,72],["2017-12","TO",14,0],["2018-01","AC",6,0],["2018-01","AL",36,12],["2018-01","AM",12,0],["2018-01","AP",11,0],["2018-01","BA",228,15],["2018-01","CE",77,9],["2018-01","DF",135,4],["2018-01","ES",145,14],["2018-01","GO",144,7],["2018-01","MA",55,4],["2018-01","MG",846,26],["2018-01","MS",70,3],["2018-01","MT",83,3],["2018-01","PA",69,6],["2018-01","PB",31,4],["2018-01","PE",102,8],["2018-01","PI",47,5],["2018-01","PR",371,6],["2018-01","RJ",850,111],["2018-01","RN",42,1],["2018-01","RO",20,1],["2018-01","RR",1,0],["2018-01","RS",367,30],["2018-01","SC",311,31],["2018-01","SE",19,1],["2018-01","SP",2975,102],["2018-01","TO",16,0],["2018-02","AC",3,0],["2018-02","AL",27,10],["2018-02","AM",8,1],["2018-02","AP",2,0],["2018-02","BA",208,40],["2018-02","CE",84,33],["2018-02","DF",170,20],["2018-02","ES",149,18],["2018-02","GO",146,23],["2018-02","MA",55,18],["2018-02","MG",790,66],["2018-02","MS",64,13],["2018-02","MT",67,8],["2018-02","PA",57,7],["2018-02","PB",35,3],["2018-02","PE",121,14],["2018-02","PI",32,7],["2018-02","PR",335,30],["2018-02","RJ",879,299],["2018-02","RN",23,2],["2018-02","RO",13,0],["2018-02","RR",3,1],["2018-02","RS",363,48],["2018-02","SC",254,61],["2018-02","SE",15,2],["2018-02","SP",2632,193],["2018-02","TO",20,9],["2018-03","AC",2,0],["2018-03","AL",27,9],["2018-03","AM",8,2],["2018-03","AP",5,0],["2018-03","BA",235,74],["2018-03","CE",93,47],["2018-03","DF",147,27],["2018-03","ES",133,55],["2018-03","GO",141,28],["2018-03","MA",49,25],["2018-03","MG",856,175],["2018-03","MS",57,23],["2018-03","MT",52,13],["2018-03","PA",67,34],["2018-03","PB",39,5],["2018-03","PE",107,22],["2018-03","PI",34,10],["2018-03","PR",369,49],["2018-03","RJ",864,298],["2018-03","RN",38,7],["2018-03","RO",13,3],["2018-03","RR",5,0],["2018-03","RS",407,78],["2018-03","SC",247,48],["2018-03","SE",17,11],["2018-03","SP",2971,280],["2018-03","TO",20,5],["2018-04","AC",4,1],["2018-04","AL",27,7],["2018-04","AM",6,0],["2018-04","AP",5,0],["2018-04","BA",216,40],["2018-04","CE",96,23],["2018-04","DF",146,3],["2018-04","ES",140,22],["2018-04","GO",132,6],["2018-04","MA",46,6],["2018-04","MG",778,19],["2018-04","MS",43,3],["2018-04","MT",64,1],["2018-04","PA",66,20],["2018-04","PB",28,6],["2018-04","PE",110,15],["2018-04","PI",34,4],["2018-04","PR",381,5],["2018-04","RJ",807,39],["2018-04","RN",32,10],["2018-04","RO",11,0],["2018-04","RR",2,1],["2018-04","RS",345,12],["2018-04","SC",245,5],["2018-04","SE",13,6],["2018-04","SP",3002,51],["2018-04","TO",19,1],["2018-05","AC",2,0],["2018-05","AL",19,2],["2018-05","AM",9,0],["2018-05","AP",6,0],["2018-05","BA",237,47],["2018-05","CE",72,8],["2018-05","DF",140,13],["2018-05","ES",132,21],["2018-05","GO",136,7],["2018-05","MA",32,2],["2018-05","MG",751,69],["2018-05","MS",44,4],["2018-05","MT",66,2],["2018-05","PA",40,5],["2018-05","PB",29,1],["2018-05","PE",102,12],["2018-05","PI",30,6],["2018-05","PR",308,23],["2018-05","RJ",816,56],["2018-05","RN",22,1],["2018-05","RO",17,0],["2018-05","RR",1,0],["2018-05","RS",350,10],["2018-05","SC",226,12],["2018-05","SE",8,2],["2018-05","SP",3138,136],["2018-05","TO",16,4],["2018-06","AC",3,0],["2018-06","AL",24,0],["2018-06","AM",7,0],["2018-06","AP",2,0],["2018-06","BA",198,11],["2018-06","CE",72,0],["2018-06","DF",147,1],["2018-06","ES",123,5],["2018-06","GO",105,1],["2018-06","MA",41,5],["2018-06","MG",714,1],["2018-06","MS",49,1],["2018-06","MT",58,1],["2018-06","PA",54,0],["2018-06","PB",28,1],["2018-06","PE",91,2],["2018-06","PI",29,9],["2018-06","PR",306,0],["2018-06","RJ",707,9],["2018-06","RN",35,0],["2018-06","RO",11,0],["2018-06","RR",5,0],["2018-06","RS",304,4],["2018-06","SC",205,0],["2018-06","SE",25,0],["2018-06","SP",2735,20],["2018-06","TO",18,0],["2018-07","AC",4,0],["2018-07","AL",22,4],["2018-07","AM",18,0],["2018-07","AP",6,0],["2018-07","BA",245,15],["2018-07","CE",84,1],["2018-07","DF",165,7],["2018-07","ES",122,9],["2018-07","GO",112,5],["2018-07","MA",39,7],["2018-07","MG",644,8],["2018-07","MS",49,2],["2018-07","MT",47,0],["2018-07","PA",57,3],["2018-07","PB",51,2],["2018-07","PE",136,8],["2018-07","PI",32,2],["2018-07","PR",314,6],["2018-07","RJ",696,17],["2018-07","RN",29,0],["2018-07","RO",16,0],["2018-07","RR",5,0],["2018-07","RS",308,5],["2018-07","SC",195,4],["2018-07","SE",26,2],["2018-07","SP",2712,100],["2018-07","TO",22,1],["2018-08","AC",3,0],["2018-08","AL",16,0],["2018-08","AM",4,0],["2018-08","AP",2,0],["2018-08","BA",159,1],["2018-08","CE",55,0],["2018-08","DF",143,5],["2018-08","ES",103,0],["2018-08","GO",117,3],["2018-08","MA",29,2],["2018-08","MG",700,12],["2018-08","MS",35,10],["2018-08","MT",39,0],["2018-08","PA",43,0],["2018-08","PB",28,2],["2018-08","PE",83,4],["2018-08","PI",20,0],["2018-08","PR",327,10],["2018-08","RJ",723,42],["2018-08","RN",20,0],["2018-08","RO",8,0],["2018-08","RS",293,9],["2018-08","SC",201,6],["2018-08","SE",23,0],["2018-08","SP",3164,285],["2018-08","TO",13,2]],"states":{"AC":"Acre","AL":"Alagoas","AM":"Amazonas","AP":"Amap\u00e1","BA":"Bahia","CE":"Cear\u00e1","DF":"Distrito Federal","ES":"Esp\u00edrito Santo","GO":"Goi\u00e1s","MA":"Maranh\u00e3o","MG":"Minas Gerais","MS":"Mato Grosso do Sul","MT":"Mato Grosso","PA":"Par\u00e1","PB":"Para\u00edba","PE":"Pernambuco","PI":"Piau\u00ed","PR":"Paran\u00e1","RJ":"Rio de Janeiro","RN":"Rio Grande do Norte","RO":"Rond\u00f4nia","RR":"Roraima","RS":"Rio Grande do Sul","SC":"Santa Catarina","SE":"Sergipe","SP":"S\u00e3o Paulo","TO":"Tocantins"},"stateTotals":[{"customer_state":"SP","orders":40494,"late":1820,"late_pct":4.49},{"customer_state":"RJ","orders":12350,"late":1495,"late_pct":12.1},{"customer_state":"MG","orders":11354,"late":519,"late_pct":4.57},{"customer_state":"BA","orders":3256,"late":396,"late_pct":12.16},{"customer_state":"RS","orders":5344,"late":325,"late_pct":6.08},{"customer_state":"SC","orders":3546,"late":291,"late_pct":8.21},{"customer_state":"ES","orders":1995,"late":214,"late_pct":10.73},{"customer_state":"PR","orders":4923,"late":199,"late_pct":4.04},{"customer_state":"CE","orders":1279,"late":176,"late_pct":13.76},{"customer_state":"PE","orders":1593,"late":153,"late_pct":9.6},{"customer_state":"GO","orders":1957,"late":128,"late_pct":6.54},{"customer_state":"MA","orders":717,"late":125,"late_pct":17.43},{"customer_state":"DF","orders":2080,"late":118,"late_pct":5.67},{"customer_state":"PA","orders":946,"late":106,"late_pct":11.2},{"customer_state":"AL","orders":397,"late":85,"late_pct":21.41},{"customer_state":"MS","orders":701,"late":68,"late_pct":9.7},{"customer_state":"PI","orders":476,"late":66,"late_pct":13.87},{"customer_state":"PB","orders":517,"late":54,"late_pct":10.44},{"customer_state":"MT","orders":886,"late":53,"late_pct":5.98},{"customer_state":"SE","orders":335,"late":51,"late_pct":15.22},{"customer_state":"RN","orders":474,"late":44,"late_pct":9.28},{"customer_state":"TO","orders":274,"late":27,"late_pct":9.85},{"customer_state":"RO","orders":243,"late":7,"late_pct":2.88},{"customer_state":"RR","orders":41,"late":5,"late_pct":12.2},{"customer_state":"AM","orders":145,"late":4,"late_pct":2.76},{"customer_state":"AC","orders":80,"late":3,"late_pct":3.75},{"customer_state":"AP","orders":67,"late":2,"late_pct":2.98}],"peak_target":4.4435,"lane":{"orders":8158,"late":1152},"net_late_pct":6.7730900798175595,"handover":{"missed_orders":8711,"missed_late_pct":20.824245207209273,"ok_late_pct":5.378365751660798},"fixes":[{"fix":"Make sellers hand over by the deadline","what_changes":"8,711 orders were handed to the carrier after the seller's deadline; 21% of them arrived late vs 5% otherwise","late_orders_avoided":1345.5,"share_of_late_pct":20.6,"bad_reviews_avoided_up_to":715.2},{"fix":"Fix the S\u00e3o Paulo \u2192 Rio lane","what_changes":"8,158 orders, 14.1% late; brought down to the network rate of 6.8%","late_orders_avoided":599.5,"share_of_late_pct":9.2,"bad_reviews_avoided_up_to":318.6},{"fix":"Pad promise dates on slow routes (not recommended)","what_changes":"18 routes with 24,674 orders; needs 6.7 extra promised days on average, 10 on S\u00e3o Paulo \u2192 Rio","late_orders_avoided":1357.0,"share_of_late_pct":20.8,"bad_reviews_avoided_up_to":721.3},{"fix":"Plan carrier capacity for peak months","what_changes":"The three worst months (2018-03, 2018-02, 2017-11) brought down to the typical month's late rate of 4.4%","late_orders_avoided":2231.7,"share_of_late_pct":34.2,"bad_reviews_avoided_up_to":1186.2}],"stages":[{"late":"On-time orders","handling_days":1.8,"transit_days":7.0,"promised_days":23.3,"actual_days":9.8},{"late":"Late orders","handling_days":3.0,"transit_days":26.2,"promised_days":22.5,"actual_days":31.2}],"repeat":[{"first_order":"On time","customers":52127,"repeat_pct":3.15,"low_pct":3.0,"high_pct":3.3},{"first_order":"Late","customers":3778,"repeat_pct":2.65,"low_pct":2.13,"high_pct":3.16}]};
+const NS = "http://www.w3.org/2000/svg";
+const fmt = (n, d = 0) => Number(n).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function el(t, a, p) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+function tx(p, x, y, s, a = {}) { const t = el("text", Object.assign({ x, y, fill: css("--ink2"), "font-size": 12 }, a), p); t.textContent = s; return t; }
+function tip(t, card, e, lines) { t.replaceChildren(); lines.forEach((l, i) => { const d = document.createElement("div"); d.textContent = l; if (!i) d.style.fontWeight = 600; t.appendChild(d); });
+  const r = card.getBoundingClientRect(); let x = e.clientX - r.left + 14; if (x + 270 > r.width) x -= 290; t.style.left = x + "px"; t.style.top = (e.clientY - r.top + 12) + "px"; t.style.opacity = 1; }
+const S = D.summary;
+
+// KPIs
+[[fmt(S.late_pct, 1) + "%", "of delivered orders arrived after the promised date (" + fmt(S.late_orders) + " orders)"],
+ [fmt(S.bad_reviews_from_late_pct) + "%", "of all 1 and 2 star reviews come from those late orders"],
+ [D.stages.find(s => s.late === "Late orders").transit_days + "<small> vs " + D.stages.find(s => s.late === "On-time orders").transit_days + " days</small>", "median time with the carrier for late vs on-time orders"]]
+.forEach(([n, l]) => { const k = document.createElement("div"); k.className = "kpi"; const a = document.createElement("div"); a.className = "n";
+  a.innerHTML = n; const b = document.createElement("div"); b.className = "l"; b.textContent = l; k.append(a, b); document.getElementById("kpis").appendChild(k); });
+
+// buckets
+(function () {
+  const svg = document.getElementById("buckets"), card = document.getElementById("p1"), t = document.getElementById("t1");
+  const W = 980, H = 330, L = 50, B = 60, T = 20, bw = (W - L - 10) / D.buckets.length;
+  const y = v => H - B - v / 90 * (H - B - T);
+  [0, 20, 40, 60, 80].forEach(v => { el("line", { x1: L, x2: W - 10, y1: y(v), y2: y(v), stroke: css("--grid") }, svg); tx(svg, L - 8, y(v) + 4, v + "%", { "text-anchor": "end" }); });
+  D.buckets.forEach((b, i) => {
+    const late = b.arrival.includes("late"), x = L + i * bw + bw * 0.18, w = bw * 0.64, h = y(0) - y(b.bad_review_pct);
+    el("path", { d: `M${x},${y(0)}v-${h - 4}a4,4 0 0 1 4,-4h${w - 8}a4,4 0 0 1 4,4v${h - 4}z`, fill: late ? css("--orange") : css("--blue") }, svg);
+    tx(svg, x + w / 2, y(b.bad_review_pct) - 8, Math.round(b.bad_review_pct) + "%", { "text-anchor": "middle", fill: css("--ink"), "font-size": 13, "font-weight": 600 });
+    tx(svg, x + w / 2, H - B + 20, b.arrival, { "text-anchor": "middle", "font-size": 12, fill: css("--ink") });
+    tx(svg, x + w / 2, H - B + 38, fmt(b.orders) + " orders", { "text-anchor": "middle", "font-size": 11 });
+    const hit = el("rect", { x: L + i * bw, y: T, width: bw, height: H - T - B + 40, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", e => tip(t, card, e, [b.arrival, `${fmt(b.orders)} orders`, `${fmt(b.bad_review_pct, 1)}% rated 1-2 stars`, `Average score ${fmt(b.avg_score, 2)} / 5`]));
+    hit.addEventListener("mouseleave", () => t.style.opacity = 0);
+  });
+})();
+
+// repeat + stages
+(function () {
+  const r = Object.fromEntries(D.repeat.map(x => [x.first_order, x]));
+  document.getElementById("repeatText").textContent = `${fmt(r["Late"].repeat_pct, 1)}% of customers whose first order was late ordered again within 180 days, against ${fmt(r["On time"].repeat_pct, 1)}% when it was on time. That gap is too small to be sure of (95% range ${fmt(S.repeat_diff_low_pp, 1)} to ${fmt(S.repeat_diff_high_pp, 1)} points). On Olist, the real cost shows up in the reviews future buyers read.`;
+  const t = document.getElementById("stages");
+  const on = D.stages.find(s => s.late === "On-time orders"), la = D.stages.find(s => s.late === "Late orders");
+  t.innerHTML = "<tr><th>Median days</th><th class='n'>On time</th><th class='n'>Late</th></tr>";
+  [["Seller handling", "handling_days"], ["Carrier transit", "transit_days"], ["Promised at checkout", "promised_days"]].forEach(([n, k]) => {
+    const tr = document.createElement("tr"); [n, fmt(on[k], 1), fmt(la[k], 1)].forEach((v, i) => { const td = document.createElement("td"); td.textContent = v; if (i) td.className = "n"; tr.appendChild(td); }); t.appendChild(tr); });
+})();
+
+// months
+(function () {
+  const sel = document.getElementById("stateSel");
+  D.stateTotals.filter(s => s.orders >= 300).forEach(s => { const o = document.createElement("option"); o.value = s.customer_state; o.textContent = `${D.states[s.customer_state]} (${fmt(s.late_pct, 1)}% late)`; sel.appendChild(o); });
+  sel.value = "RJ";
+  const svg = document.getElementById("months"), card = document.getElementById("p2"), t = document.getElementById("t2");
+  function series(st) {
+    return D.months.map(m => { let so = 0, sl = 0, ro = 0, rl = 0;
+      D.monthState.forEach(([mm, s, o, l]) => { if (mm !== m) return; if (s === st) { so += o; sl += l; } else { ro += o; rl += l; } });
+      return { m, a: so ? 100 * sl / so : null, ao: so, b: 100 * rl / ro, bo: ro }; });
+  }
+  function draw() {
+    svg.replaceChildren();
+    const st = sel.value; document.getElementById("legA").textContent = D.states[st];
+    const s = series(st), W = 980, H = 340, L = 50, R = 20, T = 16, B = 34;
+    const max = Math.max(20, ...s.map(p => Math.max(p.a || 0, p.b))) * 1.1;
+    const x = i => L + i * (W - L - R) / (s.length - 1), y = v => H - B - v / max * (H - T - B);
+    const step = max > 30 ? 10 : 5;
+    for (let v = 0; v <= max; v += step) { el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: css("--grid") }, svg); tx(svg, L - 8, y(v) + 4, v + "%", { "text-anchor": "end" }); }
+    s.forEach((p, i) => { if (p.m.endsWith("-01") || p.m.endsWith("-07") || i === 0) tx(svg, x(i), H - 10, p.m, { "text-anchor": "middle" }); });
+    const path = k => s.map((p, i) => p[k] == null ? "" : `${i ? "L" : "M"}${x(i)},${y(p[k])}`).join("");
+    el("path", { d: path("b"), fill: "none", stroke: css("--blue"), "stroke-width": 2 }, svg);
+    el("path", { d: path("a"), fill: "none", stroke: css("--orange"), "stroke-width": 2 }, svg);
+    const cross = el("line", { y1: T, y2: H - B, stroke: css("--muted"), opacity: 0 }, svg);
+    const ca = el("circle", { r: 4.5, fill: css("--orange"), stroke: css("--panel"), "stroke-width": 2, opacity: 0 }, svg);
+    const cb = el("circle", { r: 4.5, fill: css("--blue"), stroke: css("--panel"), "stroke-width": 2, opacity: 0 }, svg);
+    const hit = el("rect", { x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", e => {
+      const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
+      const i = Math.max(0, Math.min(s.length - 1, Math.round((px - L) / ((W - L - R) / (s.length - 1))))), p = s[i];
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 1);
+      cb.setAttribute("cx", x(i)); cb.setAttribute("cy", y(p.b)); cb.setAttribute("opacity", 1);
+      if (p.a != null) { ca.setAttribute("cx", x(i)); ca.setAttribute("cy", y(p.a)); ca.setAttribute("opacity", 1); }
+      tip(t, card, e, [p.m, `${D.states[st]}: ${p.a == null ? "no orders" : fmt(p.a, 1) + "% late of " + fmt(p.ao)}`, `All other states: ${fmt(p.b, 1)}% late of ${fmt(p.bo)}`]);
+    });
+    hit.addEventListener("mouseleave", () => { t.style.opacity = 0; [cross, ca, cb].forEach(n => n.setAttribute("opacity", 0)); });
+  }
+  sel.addEventListener("change", draw); draw();
+})();
+
+// simulator
+(function () {
+  const gap = (S.late_bad_pct - S.ontime_bad_pct) / 100, totalLate = S.late_orders;
+  const tot = {}; D.monthState.forEach(([m, s, o, l]) => { tot[m] = tot[m] || { o: 0, l: 0 }; tot[m].o += o; tot[m].l += l; });
+  const worst = Object.entries(tot).sort((a, b) => b[1].l / b[1].o - a[1].l / a[1].o).slice(0, 3);
+  const levers = [
+    { h: "Plan carrier capacity for peak months", p: `The three worst months (${worst.map(w => w[0]).join(", ")}) ran at ${worst.map(w => fmt(100 * w[1].l / w[1].o, 1) + "%").join(", ")} late. What late rate could a peak plan hold them to?`,
+      min: 2, max: 15, step: "any", dec: 1, v: D.peak_target, unit: "% late", calc: v => worst.reduce((a, [, w]) => a + Math.max(0, w.l - v / 100 * w.o), 0) },
+    { h: "Make sellers hand over by the deadline", p: `${fmt(D.handover.missed_orders)} orders were handed over late, and ${fmt(D.handover.missed_late_pct, 1)}% of them arrived late (vs ${fmt(D.handover.ok_late_pct, 1)}%). What share of those misses could enforcement prevent?`,
+      min: 0, max: 100, step: 5, dec: 0, v: 100, unit: "% of misses fixed", calc: v => v / 100 * D.handover.missed_orders * (D.handover.missed_late_pct - D.handover.ok_late_pct) / 100 },
+    { h: "Fix the São Paulo → Rio lane", p: `${fmt(D.lane.orders)} orders, ${fmt(100 * D.lane.late / D.lane.orders, 1)}% late. What late rate could a better carrier deal get it to?`,
+      min: 2, max: 14, step: "any", dec: 1, v: D.net_late_pct, unit: "% late", calc: v => Math.max(0, D.lane.late - v / 100 * D.lane.orders) },
+  ];
+  const pad = D.fixes.find(f => f.fix.includes("Pad"));
+  const box = document.getElementById("sim");
+  levers.forEach(lv => {
+    const d = document.createElement("div"); d.className = "lever";
+    const h = document.createElement("h3"); h.textContent = lv.h; const p = document.createElement("p"); p.textContent = lv.p;
+    const lab = document.createElement("div"); lab.className = "val";
+    const inp = document.createElement("input"); inp.type = "range"; inp.min = lv.min; inp.max = lv.max; inp.step = lv.step; inp.value = lv.v;
+    inp.setAttribute("aria-label", lv.h);
+    const out = document.createElement("div"); out.className = "out";
+    function upd() { const v = +inp.value, a = lv.calc(v); lab.textContent = `${fmt(v, lv.dec)}${lv.unit}`;
+      out.textContent = `${fmt(a)} late orders avoided`; const sm = document.createElement("small");
+      sm.textContent = `${fmt(100 * a / totalLate)}% of all late orders · up to ${fmt(a * gap)} fewer bad reviews`; out.appendChild(sm); }
+    inp.addEventListener("input", upd); upd(); d.append(h, p, lab, inp, out); box.appendChild(d);
+  });
+  const d = document.createElement("div"); d.className = "lever no";
+  const h = document.createElement("h3"); h.textContent = "Pad promise dates on slow routes (not recommended)";
+  const p = document.createElement("p"); p.textContent = pad.what_changes + ". A longer promise at checkout probably costs conversions, and this data can't show how many.";
+  const out = document.createElement("div"); out.className = "out"; out.textContent = `${fmt(pad.late_orders_avoided)} late orders avoided`;
+  const sm = document.createElement("small"); sm.textContent = `${fmt(pad.share_of_late_pct)}% of all late orders, paid for with longer promises`; out.appendChild(sm);
+  d.append(h, p, out); box.appendChild(d);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+customer_state,orders,late,late_pct,share_of_all_late_pct,state_name
+SP,40494,1820,4.494,27.854,São Paulo
+RJ,12350,1495,12.105,22.880,Rio de Janeiro
+MG,11354,519,4.571,7.943,Minas Gerais
+BA,3256,396,12.162,6.061,Bahia
+RS,5344,325,6.082,4.974,Rio Grande do Sul
+SC,3546,291,8.206,4.454,Santa Catarina
+ES,1995,214,10.727,3.275,Espírito Santo
+PR,4923,199,4.042,3.046,Paraná
+CE,1279,176,13.761,2.694,Ceará
+PE,1593,153,9.605,2.342,Pernambuco
+GO,1957,128,6.541,1.959,Goiás
+MA,717,125,17.434,1.913,Maranhão
+DF,2080,118,5.673,1.806,Distrito Federal
+PA,946,106,11.205,1.622,Pará
+AL,397,85,21.411,1.301,Alagoas
+MS,701,68,9.700,1.041,Mato Grosso do Sul
+PI,476,66,13.866,1.010,Piauí
+PB,517,54,10.445,0.826,Paraíba
+MT,886,53,5.982,0.811,Mato Grosso
+SE,335,51,15.224,0.781,Sergipe
+RN,474,44,9.283,0.673,Rio Grande do Norte
+TO,274,27,9.854,0.413,Tocantins
+RO,243,7,2.881,0.107,Rondônia
+RR,41,5,12.195,0.077,Roraima
+AM,145,4,2.759,0.061,Amazonas
+AC,80,3,3.750,0.046,Acre
+AP,67,2,2.985,0.031,Amapá

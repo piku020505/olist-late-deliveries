@@ -1,0 +1,5 @@
+fix,what_changes,late_orders_avoided,share_of_late_pct,bad_reviews_avoided_up_to
+Make sellers hand over by the deadline,"8,711 orders were handed to the carrier after the seller's deadline; 21% of them arrived late vs 5% otherwise",1345.5,20.6,715.2
+Fix the São Paulo → Rio lane,"8,158 orders, 14.1% late; brought down to the network rate of 6.8%",599.5,9.2,318.6
+Pad promise dates on slow routes (not recommended),"18 routes with 24,674 orders; needs 6.7 extra promised days on average, 10 on São Paulo → Rio",1357.0,20.8,721.3
+Plan carrier capacity for peak months,"The three worst months (2018-03, 2018-02, 2017-11) brought down to the typical month's late rate of 4.4%",2231.7,34.2,1186.2

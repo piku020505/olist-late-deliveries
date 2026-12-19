@@ -1,0 +1,61 @@
+# What late deliveries really cost a marketplace
+
+A strategy and ops case on Olist, a Brazilian marketplace (96,470 delivered orders, 2016 to 2018). It asks three questions: how much late deliveries hurt, where they come from, and which fix to fund first.
+
+**Short answer:** Late orders are 7% of deliveries but produce 32% of all 1 and 2 star reviews. The delay happens with the carrier, not the seller: a median of 26 days in transit for late orders against 7 for on-time ones. Most of it came in two waves, and Rio de Janeiro took the worst of both. Fund a peak-season carrier plan first, enforce seller handover deadlines alongside it, and don't pad delivery promises across the board.
+
+- 📄 **[Read the memo](memo.md)**
+- 🎛️ **[Open the interactive page](https://piku020505.github.io/olist-late-deliveries/)**: compare any state with the rest of the country and size each fix with sliders
+
+![Bad reviews by arrival](charts/1-bad-reviews-by-arrival.png)
+
+## Findings
+
+| | |
+|---|---|
+| Orders that arrived after the promised date | 6,534 (6.8%) |
+| 1 or 2 star review rate, late vs on time | 62% vs 9% |
+| Share of all 1 and 2 star reviews that come from late orders | 32% |
+| 180-day repeat rate, late first order vs on time | 2.6% vs 3.2% (not statistically clear) |
+| Median carrier transit, late vs on time | 26.2 vs 6.9 days |
+| Late orders where the seller missed the handover deadline | 28% |
+| Share of all late orders from the São Paulo → Rio route | 17.6% |
+| Rio de Janeiro late rate, orders placed in March 2018 | 34% |
+
+![Late by month](charts/2-late-by-month.png)
+
+## Fixes, sized on the actual orders
+
+| Fix | Late orders avoided | Note |
+|---|---|---|
+| Plan carrier capacity for peak months | 2,232 (34%) | Worst three months held to the typical month's 4.4% |
+| Make sellers hand over by the deadline | 1,345 (21%) | Cheap, doesn't depend on carriers |
+| Fix the São Paulo → Rio lane | 599 (9%) | Mostly a peak-season problem |
+| Pad promise dates on slow routes | 1,357 (21%) | Not recommended: needs 6.7 extra promised days on average |
+
+The fixes overlap, so the numbers shouldn't be added up. The memo explains each assumption.
+
+![Fix options](charts/3-fixes.png)
+
+## How it's built
+
+| Path | What it does |
+|---|---|
+| `src/analysis.py` | Joins orders, items, sellers, customers and reviews. Defines "late". Measures the review and repeat effects, splits delivery time into stages, finds where lateness comes from and sizes the fixes |
+| `src/charts.py` | The three charts above |
+| `src/build_page.py`, `src/page_template.html` | The interactive page in `docs/` |
+| `outputs/` | Every table the memo quotes, as CSV |
+
+```bash
+pip install -r requirements.txt
+# download the Olist CSVs from Kaggle (olistbr/brazilian-ecommerce) into data/
+python src/analysis.py data/
+python src/charts.py
+python src/build_page.py data/
+```
+
+## Limits
+
+- Orders that never arrived (about 3%) are left out.
+- The data shows when the waves happened but not why. That needs carrier-side data.
+- There's no checkout data, so the conversion cost of longer promise dates can't be measured.
