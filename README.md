@@ -1,5 +1,7 @@
 # What late deliveries really cost a marketplace
 
+[![What late deliveries cost a marketplace](docs/cover.png)](https://piku020505.github.io/olist-late-deliveries/)
+
 A strategy and ops case on Olist, a Brazilian marketplace (96,470 delivered orders, 2016 to 2018). It asks three questions: how much late deliveries hurt, where they come from, and which fix to fund first.
 
 **Short answer:** Late orders are 7% of deliveries but produce 32% of all 1 and 2 star reviews. The delay happens with the carrier, not the seller: a median of 26 days in transit for late orders against 7 for on-time ones. Most of it came in two waves, and Rio de Janeiro took the worst of both. Fund a peak-season carrier plan first, enforce seller handover deadlines alongside it, and don't pad delivery promises across the board.
@@ -59,3 +61,9 @@ python src/build_page.py data/
 - Orders that never arrived (about 3%) are left out.
 - The data shows when the waves happened but not why. That needs carrier-side data.
 - There's no checkout data, so the conversion cost of longer promise dates can't be measured.
+
+## Other cases in this series
+
+- [Where to open one delivery kitchen in Bangalore](https://github.com/piku020505/bangalore-kitchen-gap) (Founder's office)
+- [Turning early grocery orders into a weekly habit](https://github.com/piku020505/instacart-habits) (Growth & CRM)
+- [From app reviews to a roadmap: NoiseFit](https://github.com/piku020505/noisefit-review-roadmap) (Product)
