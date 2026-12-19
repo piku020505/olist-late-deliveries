@@ -370,8 +370,12 @@ addEventListener("resize", size); size();
 let visible = true; new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe($("stage"));
 let last = performance.now();
 const tmp = new THREE.Vector3();
+let simLast = performance.now();
+function tickSim() { const now = performance.now(), dt = Math.min(1, (now - simLast) / 1000) * speed; simLast = now;
+  if (sim) { sim.t += dt; if (sim.t >= MONTH_S) { sim.t -= MONTH_S; endMonth(); } } }
+setInterval(tickSim, 200); // keeps the replay moving even when the browser throttles animation frames
 function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000) * speed; last = now;
-  if (sim) { sim.t += dt; if (sim.t >= MONTH_S) { sim.t -= MONTH_S; endMonth(); } }
+  tickSim();
   if (!gl || !visible) return;
   for (let i = 0; i < N; i++) { const p = pk[i]; if (!p.on) continue; p.t += dt; if (p.t < 0) { pos[i * 3 + 1] = -999; continue; }
     const u = Math.min(1, p.t / p.dur), n = NODES[p.s];
