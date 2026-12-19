@@ -8,6 +8,12 @@
 
 
 
+
+
+
+
+
+
 <meta name="description" content="Strategy and ops case on 96,470 Olist orders: late orders are 6.8% of deliveries but 32.5% of 1-2 star reviews.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="What late deliveries cost a marketplace">
@@ -68,6 +74,12 @@
   a { color: var(--blue); }
   footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 13.5px; }
   @media (max-width: 760px) { .kpis, .sim, .grid2 { grid-template-columns: 1fr; } h1 { font-size: 28px; } }
+
+
+
+
+
+
 
 
 
@@ -140,34 +152,66 @@
   .blink { animation: blink 1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } }
   @media (max-width: 860px) { .oh-grid, .oh-y { grid-template-columns: 1fr; } .oh-id { grid-template-columns: 1fr; } .oh-ph { min-height: 120px; } }
 
+  .og { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; }
+  .win { background: #efe6cf; border: 3px solid #f4d03f; border-radius: 10px; overflow: hidden; box-shadow: 8px 8px 0 #e76624; }
+  .win .bar { background: #f4d03f; color: #1d1d1b; font: 20px/1 VT323, monospace; padding: 7px 10px; display: flex; justify-content: space-between; letter-spacing: .06em; }
+  .win .body { padding: 22px 24px 24px; }
+  .win h1 { font: 400 clamp(28px, 3.3vw, 44px)/1.02 "Archivo Black", Impact, sans-serif; margin: 0 0 6px; letter-spacing: -.02em; }
+  .win .lead { margin: 0 0 16px; font-size: 15.5px; color: #3b382f; }
+  .tabs3 { display: flex; gap: 6px; margin-bottom: 14px; } .tabs3 button { font: 19px VT323, monospace; padding: 6px 12px; border: 2px solid #1d1d1b; background: #fbf6e8; cursor: pointer; color: #1d1d1b; }
+  .tabs3 button[aria-pressed="true"] { background: #1d1d1b; color: #f4d03f; }
+  .q { font: 400 22px/1.2 "Archivo Black", Impact, sans-serif; margin: 4px 0 12px; }
+  .q small { display: block; font: 15px "Space Grotesk", sans-serif; color: #5d584c; margin-top: 6px; }
+  .guess { display: flex; align-items: center; gap: 16px; }
+  .guess input { flex: 1; accent-color: #e76624; height: 28px; }
+  .guess output { font: 52px/1 VT323, monospace; min-width: 96px; text-align: right; }
+  .btn8 { font: 24px VT323, monospace; padding: 10px 18px; border: 2.5px solid #1d1d1b; background: #e76624; color: #fff; cursor: pointer; box-shadow: 4px 4px 0 #1d1d1b; margin-top: 12px; }
+  .btn8:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #1d1d1b; }
+  .scr { margin-top: 16px; background: #14301c; border: 6px solid #1d1d1b; border-radius: 8px; padding: 14px; color: #7CFC8A; font: 22px/1.25 VT323, monospace; display: grid;
+    grid-template-columns: 1fr 180px; gap: 14px; min-height: 196px; }
+  .scr .big { font-size: 56px; color: #f4d03f; line-height: 1; }
+  .waf { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; align-content: start; } .waf i { aspect-ratio: 1; background: #2c5236; } .waf i.on { background: #e76624; } .waf i.me { outline: 2px solid #f4d03f; outline-offset: -2px; }
+  .disks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .disk { position: relative; border: 2.5px solid #1d1d1b; background: #2f7de1; color: #fff; padding: 34px 10px 10px; cursor: pointer; text-align: left; font: 15px/1.2 "Space Grotesk", sans-serif;
+    min-height: 128px; box-shadow: 4px 4px 0 #1d1d1b; transition: transform .15s; }
+  .disk::before { content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 24px; background: #d8d8d8; border: 2px solid #1d1d1b; border-top: 0; }
+  .disk:hover { transform: translateY(-3px) rotate(-1deg); } .disk[aria-pressed="true"] { background: #e76624; transform: translateY(-6px); }
+  .disk.bad { background: #8b4fd8; } .disk b { display: block; font: 22px VT323, monospace; }
+  .side { display: grid; gap: 18px; align-content: start; }
+  @media (max-width: 900px) { .og { grid-template-columns: minmax(0, 1fr); } .disks { grid-template-columns: 1fr 1fr; } .scr { grid-template-columns: 1fr; } }
+
   .wrap > .tag, .wrap > h1, .wrap > .lede, .wrap > .kpis, .wrap > .rec { display: none !important; }
 </style>
 </head>
 <body>
 <!--skin--><nav class="xnav" aria-label="Case studies"><a class="brand" href="https://case-files-pravin.vercel.app/">CASE FILES · Pravin Kumar Mahato</a><div class="cases"><a href="https://piku020505.github.io/bangalore-kitchen-gap/">Delivery kitchen<small>Founder's office</small></a><a href="https://piku020505.github.io/olist-late-deliveries/" aria-current="page">Late deliveries<small>Strategy & ops</small></a><a href="https://piku020505.github.io/instacart-habits/">Weekly habit<small>Growth & CRM</small></a><a href="https://piku020505.github.io/noisefit-review-roadmap/">Reviews to roadmap<small>Product</small></a></div><div class="xbar"></div></nav>
 <header class="xhero oh" id="top">
-  <div class="oh-grid">
-    <div class="oh-p oh-id xpop">
-      <div class="oh-ph" aria-hidden="true"><svg viewBox="0 0 64 40" width="120" shape-rendering="crispEdges">
-        <rect x="4" y="10" width="34" height="18" fill="#fbf6e8"/><rect x="38" y="16" width="16" height="12" fill="#fbf6e8"/><rect x="42" y="18" width="8" height="5" fill="#2f7de1"/>
-        <rect x="8" y="28" width="8" height="8" fill="#1d1d1b"/><rect x="42" y="28" width="8" height="8" fill="#1d1d1b"/><rect x="8" y="14" width="26" height="3" fill="#e76624"/></svg>
-        <span>LATE TRUCK, DAY 26</span></div>
-      <div><h1>What late deliveries really cost a marketplace</h1>
-        <p>A strategy &amp; ops case: how much late deliveries hurt, where they come from, and which fix to fund first.</p>
-        <table class="oh-tb"><tr><td>DATASET</td><td>Olist, Brazil</td></tr><tr><td>ORDERS</td><td>96,470 delivered</td></tr>
-        <tr><td>PERIOD</td><td>2016 → 2018</td></tr><tr><td>VERDICT</td><td>Fix the carrier, not the promise<span class="blink">_</span></td></tr></table></div>
+  <div class="og">
+    <div class="win xpop">
+      <div class="bar"><span>■ LATE.EXE  ·  you are the ops lead</span><span>_ □ ×</span></div>
+      <div class="body">
+        <h1>What do late deliveries really cost a marketplace?</h1>
+        <p class="lead">96,470 real Olist orders (Brazil, 2016-2018). First guess the damage, then spend your budget on one fix.</p>
+        <div class="tabs3"><button id="t1" aria-pressed="true">1. GUESS</button><button id="t2" aria-pressed="false">2. FUND A FIX</button></div>
+        <div id="p1">
+          <div class="q">Only 6.8% of orders arrive late. What share of all 1-2★ reviews do you think they cause?<small>Drag, then lock it in.</small></div>
+          <div class="guess"><input type="range" id="gs" min="0" max="100" value="10" aria-label="Your guess in percent"><output id="go">10%</output></div>
+          <button class="btn8" id="lock">LOCK IN ▸</button>
+        </div>
+        <div id="p2" hidden>
+          <div class="q">You can fund one fix this quarter. Which one?<small>Each disk is sized on the real orders. Click one to run it.</small></div>
+          <div class="disks" id="disks"></div>
+        </div>
+        <div class="scr" aria-live="polite"><div><div id="s-t">&gt; waiting for input_</div><div class="big" id="s-b"></div><div id="s-c"></div></div><div class="waf" id="waf"></div></div>
+        <div class="xcta "><a class="c1" href="#evidence">See the evidence ↓</a><a class="c2" href="https://github.com/piku020505/olist-late-deliveries/blob/main/memo.md">Read the memo</a><a class="c3" href="https://github.com/piku020505/olist-late-deliveries">Code &amp; data</a></div>
+      </div>
     </div>
-    <div class="oh-p oh-rb xpop" style="animation-delay:.1s"><b>Hello, 96,470 orders.</b><small>C:\OLIST&gt; run diagnosis.exe</small></div>
-    <div class="oh-p oh-y xpop" style="animation-delay:.2s">
-      <div><h2>Late orders are <em>6.8%</em> of deliveries and <em>32.5%</em> of all 1&#8209;2★ reviews.</h2>
-        <p>The delay sits with the carrier. It came in two peak waves, and Rio de Janeiro took the worst of both. Fund a peak-season carrier plan first, enforce seller handovers alongside it, and don't pad delivery promises.</p>
-        <div class="xcta "><a class="c1" href="#evidence">See the evidence ↓</a><a class="c2" href="https://github.com/piku020505/olist-late-deliveries/blob/main/memo.md">Read the memo</a><a class="c3" href="https://github.com/piku020505/olist-late-deliveries">Code &amp; data</a></div></div>
-      <svg id="crt" viewBox="0 0 380 330" role="img" aria-label="Retro computer screen: 6.8% of delivered orders were late, but late orders account for 32.5% of all 1 to 2 star reviews."></svg>
+    <div class="side">
+      <div class="oh-p oh-rb xpop" style="animation-delay:.1s;min-height:180px"><b>Hello, 96,470 orders.</b><small>C:\OLIST&gt; run diagnosis.exe</small></div>
+      <div class="oh-p oh-o xpop" style="animation-delay:.2s"><h3>Review score</h3><div class="oh-big">2.27★ <small>late</small></div><div class="oh-big">4.29★ <small>on time</small></div></div>
+      <div class="oh-p oh-g xpop" style="animation-delay:.3s"><h3>With the carrier</h3><div class="oh-big">26.2 <small>days, late orders</small></div><div class="oh-big">7.0 <small>days, on time</small></div>
+        <p>Median days in transit. That's where the delay builds up.</p></div>
     </div>
-    <div class="oh-p oh-o xpop" style="animation-delay:.3s"><h3>Review score</h3><div class="oh-big"><span id="o-l">2.27</span>★ <small>late</small></div>
-      <div class="oh-big"><span id="o-o">4.29</span>★ <small>on time</small></div><p>Average review for late orders against on-time ones.</p></div>
-    <div class="oh-p oh-g xpop" style="animation-delay:.4s"><h3>With the carrier</h3><div class="oh-big"><span id="o-c">26.2</span> <small>days, late orders</small></div>
-      <div class="oh-big">7.0 <small>days, on time</small></div><p>Median time in transit. Seller handling is 3.05 against 1.76 days, so the carrier is where the delay builds up.</p></div>
   </div>
 </header>
 <!--/skin-->
@@ -367,25 +411,37 @@ const S = D.summary;
 </script>
 
 <script>
-(function () { var X = window.__x, S = document.getElementById("crt"); if (!S) return;
-  var px = function (x, y, w, h, c, p) { return X.svg("rect", { x: x, y: y, width: w, height: h, fill: c }, p || S); };
-  S.setAttribute("shape-rendering", "crispEdges");
-  px(20, 10, 340, 250, "#1d1d1b"); px(26, 16, 328, 238, "#d8cfb6"); px(40, 28, 300, 200, "#1d1d1b");
-  px(46, 34, 288, 188, "#14301c"); px(150, 260, 80, 18, "#1d1d1b"); px(156, 260, 68, 12, "#c9bfa4"); px(90, 278, 200, 34, "#1d1d1b"); px(96, 284, 188, 22, "#d8cfb6");
-  for (var k = 0; k < 9; k++) px(104 + k * 20, 290, 14, 10, "#b8ad90");
-  px(300, 236, 14, 8, "#3fae58");
-  var title = X.svg("text", { x: 56, y: 56, fill: "#7CFC8A", "font-family": "VT323, monospace", "font-size": 20 }, S);
-  var big = X.svg("text", { x: 56, y: 206, fill: "#f4d03f", "font-family": "VT323, monospace", "font-size": 40 }, S);
-  var cells = [];
-  for (var i = 0; i < 100; i++) { var c = px(186 + (i % 10) * 14, 66 + Math.floor(i / 10) * 14, 11, 11, "#2c5236"); cells.push(c); }
-  var frames = [["ALL ORDERS: LATE", 7, 6.8], ["1-2★ REVIEWS: FROM LATE", 33, 32.5]], fi = 0;
-  function show() { var fr = frames[fi]; title.textContent = "> " + fr[0];
-    cells.forEach(function (c, i) { c.setAttribute("fill", "#2c5236"); });
-    for (var i = 0; i < fr[1]; i++) (function (n) { X.later(function () { cells[n].setAttribute("fill", "#e76624"); }, n * 30); })(i);
-    var o = { v: 0 }; X.count(big, fr[2], 1, 900, "%");
-    fi = (fi + 1) % frames.length; }
-  show(); if (!X.reduce) setInterval(show, 4200);
-  X.later(function () { X.count(document.getElementById("o-c"), 26.2, 1, 1400); X.count(document.getElementById("o-l"), 2.27, 2, 1400); X.count(document.getElementById("o-o"), 4.29, 2, 1400); }, 500);
+(function () { var X = window.__x; if (typeof D === "undefined") return;
+  var W = document.getElementById("waf"), cells = [];
+  for (var i = 0; i < 100; i++) cells.push(X.el("i", null, null, W));
+  function paint(n, mark) { cells.forEach(function (c, k) { c.className = ""; });
+    for (var k = 0; k < n; k++) (function (k) { X.later(function () { cells[k].className = "on"; }, k * 18); })(k);
+    if (mark != null && cells[mark]) X.later(function () { cells[mark].classList.add("me"); }, n * 18 + 50); }
+  var st = document.getElementById("s-t"), sb = document.getElementById("s-b"), sc = document.getElementById("s-c");
+  var gs = document.getElementById("gs"), go = document.getElementById("go");
+  gs.addEventListener("input", function () { go.textContent = gs.value + "%"; paint(+gs.value); st.textContent = "> your guess"; sb.textContent = gs.value + "%"; sc.textContent = ""; });
+  var t1 = document.getElementById("t1"), t2 = document.getElementById("t2"), p1 = document.getElementById("p1"), p2 = document.getElementById("p2");
+  function tab(n) { t1.setAttribute("aria-pressed", n === 1); t2.setAttribute("aria-pressed", n === 2); p1.hidden = n !== 1; p2.hidden = n !== 2; }
+  t1.addEventListener("click", function () { tab(1); }); t2.addEventListener("click", function () { tab(2); });
+  var actual = D.summary.bad_reviews_from_late_pct;
+  document.getElementById("lock").addEventListener("click", function () {
+    var g = +gs.value, off = Math.abs(g - actual);
+    st.textContent = "> actual: late orders cause"; X.count(sb, actual, 1, 1000, "%");
+    sc.textContent = "of all " + D.summary.bad_reviews.toLocaleString("en-US") + " 1-2★ reviews. You said " + g + "% (" + (off < 5 ? "spot on!" : "off by " + off.toFixed(1) + " pts") + "). Next: fund a fix ▸";
+    paint(Math.round(actual), Math.max(0, Math.min(99, g - 1)));
+    X.later(function () { tab(2); }, 2600);
+  });
+  var base = D.summary.late_orders, Dk = document.getElementById("disks");
+  var order = D.fixes.slice().sort(function (a, b) { return /not recommended/.test(a.fix) - /not recommended/.test(b.fix) || b.late_orders_avoided - a.late_orders_avoided; });
+  order.forEach(function (f) { var bad = /not recommended/.test(f.fix);
+    var b = X.el("button", "disk" + (bad ? " bad" : ""), null, Dk); b.setAttribute("aria-pressed", "false");
+    X.el("b", null, f.fix.replace(" (not recommended)", ""), b);
+    b.addEventListener("click", function () { Dk.querySelectorAll(".disk").forEach(function (d) { d.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true");
+      var after = Math.round(base - f.late_orders_avoided);
+      st.textContent = "> late orders: " + base.toLocaleString("en-US") + " → " + after.toLocaleString("en-US");
+      X.count(sb, f.share_of_late_pct, 1, 900, "% fewer");
+      sc.textContent = (bad ? "⚠ Works on paper but customers see longer delivery promises at checkout. " : "") + f.what_changes + ". Up to " + Math.round(f.bad_reviews_avoided_up_to).toLocaleString("en-US") + " fewer 1-2★ reviews.";
+      paint(Math.round(100 * after / base)); }); });
 })();
 </script>
 <!--/skin-js-->
