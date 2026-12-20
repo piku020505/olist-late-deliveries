@@ -67,6 +67,13 @@ python src/build_page.py data/
 - The data shows when the waves happened but not why. That needs carrier-side data.
 - There's no checkout data, so the conversion cost of longer promise dates can't be measured.
 
+## What I'd do next
+
+1. **Get carrier-side data.** The data shows when the two waves happened but not why. Pickup scans and hub dwell times would show whether it was capacity, a single carrier or a specific hub.
+2. **Build the early warning.** A weekly late rate by destination state, backtested on the 2018 wave, to see how many weeks earlier Rio would have been flagged.
+3. **Test a proactive "running late" message.** Send it when an order passes its promise date, hold out a control group, and compare the 1 and 2 star review rate.
+4. **Measure the cost of longer promises.** With checkout data, I'd check how much conversion drops when the promised date moves out, before anyone pads delivery estimates.
+
 ## Other cases in this series
 
 All four, played as games: **[Case Files](https://case-files-pravin.vercel.app/)**
