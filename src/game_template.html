@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parcel Panic · What late deliveries cost a marketplace</title>
-<meta name="description" content="A 3D toy sorting hub running 96,470 real Olist orders. Watch late trucks turn into 1-star reviews, then pull one lever and replay the 20 months.">
+<meta name="description" content="A 3D sorting hub running 96,470 real Olist orders. Watch late trucks turn into 1-star reviews, then pull one lever and replay the 20 months.">
 <meta property="og:title" content="Parcel Panic · Late deliveries on a real marketplace">
 <meta property="og:description" content="Late orders were 6.8% of deliveries but 32.5% of 1-2 star reviews. Pull one lever and replay 20 months of real orders.">
 <meta property="og:image" content="https://piku020505.github.io/olist-late-deliveries/cover.png">
@@ -359,7 +359,7 @@ const sea = new THREE.Mesh(new THREE.CircleGeometry(520, 96), new THREE.ShaderMa
       gl_FragColor = vec4(c, 1.); }` }));
 sea.rotation.x = -Math.PI / 2; sea.position.y = -1.2; scene.add(sea);
 
-// Brazil as a toy island
+// Brazil as an island
 function shapeFrom(ring) { const s = new THREE.Shape(); ring.forEach(([lon, lat], i) => { const x = X(lon), y = -Z(lat); i ? s.lineTo(x, y) : s.moveTo(x, y); }); return s; }
 const terrain = (() => { const S = 1024, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
   // shape coords: x in [-75,75], y = lat-based (north is +y); paint biomes by latitude band, then noise
@@ -375,7 +375,7 @@ BR.forEach((ring) => { const g = new THREE.ExtrudeGeometry(shapeFrom(ring), { de
   g.rotateX(-Math.PI / 2); g.translate(0, -1.2, 0); const m = new THREE.Mesh(g, islandMat); m.receiveShadow = true; m.castShadow = true; scene.add(m); });
 const BASEY = -1.2 + 3.6 + .8;
 
-// toy trees scattered on the island (decor)
+// trees scattered on the island (decor)
 { const inside = (x, z) => { const ring = BR[0]; let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const xi = X(ring[i][0]), zi = Z(ring[i][1]), xj = X(ring[j][0]), zj = Z(ring[j][1]);
       if (((zi > z) !== (zj > z)) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
   const N = 420, tm = new THREE.InstancedMesh(new THREE.ConeGeometry(.9, 2.6, 7), new THREE.MeshStandardMaterial({ color: 0x2c4a26, roughness: 1 }), N), d = new THREE.Object3D(); let k = 0, guard = 0;
