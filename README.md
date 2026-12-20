@@ -6,11 +6,11 @@ A strategy and ops case on Olist, a Brazilian marketplace (96,470 delivered orde
 
 **Short answer:** Late orders are 7% of deliveries but produce 32% of all 1 and 2 star reviews. The delay happens with the carrier, not the seller: a median of 26 days in transit for late orders against 7 for on-time ones. Most of it came in two waves, and Rio de Janeiro took the worst of both. Fund a peak-season carrier plan first, enforce seller handover deadlines alongside it, and don't pad delivery promises across the board.
 
-[![Play](https://img.shields.io/badge/%E2%96%B6%20PLAY-NIGHT_SHIFT.EXE-ff4f7b?style=for-the-badge)](https://piku020505.github.io/olist-late-deliveries/) [![Memo](https://img.shields.io/badge/Read_the_memo-1d1530?style=for-the-badge)](memo.md) [![All cases](https://img.shields.io/badge/All_case_files-ffb300?style=for-the-badge)](https://case-files-pravin.vercel.app/)
+[![Play](https://img.shields.io/badge/%E2%96%B6%20PLAY-Parcel_Panic-ffd23f?style=for-the-badge)](https://piku020505.github.io/olist-late-deliveries/) [![Memo](https://img.shields.io/badge/Read_the_memo-1d1530?style=for-the-badge)](memo.md) [![All cases](https://img.shields.io/badge/All_case_files-ffb300?style=for-the-badge)](https://case-files-pravin.vercel.app/)
 
-**▶ [Play NIGHT_SHIFT.EXE](https://piku020505.github.io/olist-late-deliveries/)**: a retro ops terminal: type `replay`, `map`, `why`, then `fund` one fix and see what it saves. Every number in it comes from the analysis in this repo. The full chart explorer is [here](https://piku020505.github.io/olist-late-deliveries/evidence.html).
+**▶ [Play Parcel Panic](https://piku020505.github.io/olist-late-deliveries/)**: a 3D toy sorting hub on a map of Brazil. Watch 20 months of real orders roll out in trucks, see late ones turn into a mountain of 1★ reviews, then pull one lever and replay. Every number in it comes from the analysis in this repo. The full chart explorer is [here](https://piku020505.github.io/olist-late-deliveries/evidence.html).
 
-[![NIGHT_SHIFT.EXE gameplay](docs/preview.gif)](https://piku020505.github.io/olist-late-deliveries/)
+[![Parcel Panic gameplay](docs/preview.gif)](https://piku020505.github.io/olist-late-deliveries/)
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white) ![matplotlib](https://img.shields.io/badge/matplotlib-11557c) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) ![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-222?logo=githubpages&logoColor=white)
 
