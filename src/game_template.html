@@ -25,7 +25,7 @@
   .top { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 18px; pointer-events: none; gap: 12px; }
   .brand { pointer-events: auto; }
   .brand b { display: block; font-family: "Lilita One"; font-size: 30px; line-height: 1; color: var(--yel); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--ink); }
-  .brand span { font: 700 11px/1 "Courier Prime", monospace; letter-spacing: .12em; text-transform: uppercase; }
+  .brand span { font: 700 11px/1 "Courier Prime", monospace; letter-spacing: .12em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   nav.cases { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; pointer-events: auto; }
   nav.cases a { text-decoration: none; font: 800 12px/1 Nunito; padding: 8px 11px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
   nav.cases a.on { background: var(--yel); }
@@ -172,7 +172,7 @@
     <div class="star"><small>Extra 1-2★</small><b id="bStars">0</b></div>
   </div>
   <div class="toast" id="toast"></div>
-  <div class="legend"><div><i style="background:#ffd23f"></i>on-time truck</div><div><i style="background:#ff4d2e"></i>late truck</div><div><i style="background:#ff8a3d"></i>1 star = 20 extra bad reviews</div></div>
+  <div class="legend"><div><i style="background:#e9e6df"></i>on-time truck</div><div><i style="background:#a63a2a"></i>late truck</div><div><i style="background:#c8632f"></i>1 star = 20 extra bad reviews</div></div>
   <div class="result" id="result" role="dialog" aria-label="Result">
     <button class="x" id="rx" aria-label="Close">×</button>
     <div class="lbl" id="rLbl">Shift report</div>
@@ -319,13 +319,16 @@ if (!gl) { $("nogl").style.display = "grid"; $("intro").classList.add("off"); }
 const host = $("gl");
 const renderer = gl ? new THREE.WebGLRenderer({ antialias: true, alpha: true }) : null;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xdff4ff, 220, 420);
+scene.fog = new THREE.Fog(0xc4d1da, 170, 460);
+{ const c = document.createElement("canvas"); c.width = 4; c.height = 512; const x = c.getContext("2d"); const g = x.createLinearGradient(0, 0, 0, 512);
+  [[0, "#5b86b8"], [.5, "#9fbcd6"], [.78, "#c9d6de"], [1, "#d9dcd6"]].forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; }
 const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 900);
 const NARROW = () => innerWidth < 760;
 let controls, labels;
 if (gl) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
   host.appendChild(renderer.domElement);
   labels = new CSS2DRenderer(); Object.assign(labels.domElement.style, { position: "absolute", inset: "0", pointerEvents: "none" }); host.appendChild(labels.domElement);
   controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.enablePan = false; controls.enableZoom = false;
@@ -335,25 +338,39 @@ if (gl) {
 const HUB = new THREE.Vector3(X(CAP.SP[1]), TOPY, Z(CAP.SP[0]));
 camera.position.set(HUB.x + 30, 260, HUB.z + 260);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8fb7c9, 1.5));
-const sun = new THREE.DirectionalLight(0xfff1d6, 2.4); sun.position.set(70, 140, 60); sun.castShadow = true;
+scene.add(new THREE.HemisphereLight(0xc9dcf2, 0x5a4a38, 1.05));
+const sun = new THREE.DirectionalLight(0xfff0dc, 3.2); sun.position.set(90, 110, 40); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 130, bottom: -130, near: 10, far: 400 }); sun.shadow.bias = -0.0008;
 scene.add(sun); scene.add(sun.target);
 
 // ocean with soft ripples
-const sea = new THREE.Mesh(new THREE.CircleGeometry(420, 64), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, transparent: false,
-  vertexShader: "varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
-  fragmentShader: `varying vec2 p; uniform float t;
-    void main(){ float r = length(p); float w = sin(p.x*.08 + t*.7)*sin(p.y*.07 - t*.5);
-      vec3 c = mix(vec3(.36,.78,.9), vec3(.55,.88,.96), .5 + .5*w);
-      float stripe = smoothstep(.92,1.,sin(r*.25 - t*1.2)); c = mix(c, vec3(.85,.97,1.), stripe*.35*smoothstep(400.,80.,r));
-      c = mix(c, vec3(.87,.96,1.), smoothstep(160., 420., r));
-      gl_FragColor = vec4(c,1.); }` }));
+const sea = new THREE.Mesh(new THREE.CircleGeometry(520, 96), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, cam: { value: new THREE.Vector3() } },
+  vertexShader: "varying vec3 wp; void main(){ vec4 w = modelMatrix * vec4(position,1.); wp = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
+  fragmentShader: `varying vec3 wp; uniform float t; uniform vec3 cam;
+    void main(){ vec2 q = wp.xz;
+      float dx = cos(q.x*.21 + t*.9)*.05 + cos(q.x*.53 + q.y*.31 - t*1.4)*.035 + cos(q.x*1.37 - q.y*.9 + t*2.1)*.02;
+      float dz = cos(q.y*.19 - t*.8)*.05 + cos(q.y*.61 - q.x*.27 + t*1.2)*.035 + cos(q.y*1.21 + q.x*1.1 - t*1.9)*.02;
+      vec3 n = normalize(vec3(dx, 1., dz)); vec3 v = normalize(cam - wp); vec3 L = normalize(vec3(90.,110.,40.));
+      float fr = pow(1. - max(dot(n, v), 0.), 5.);
+      vec3 deep = vec3(.035,.13,.19), sky = vec3(.62,.72,.80);
+      vec3 c = mix(deep, sky, .08 + fr * .85);
+      c += vec3(1.,.95,.85) * pow(max(dot(reflect(-L, n), v), 0.), 180.) * 1.4;
+      float d = length(wp.xz); c = mix(c, vec3(.77,.82,.85), smoothstep(160., 500., d));
+      gl_FragColor = vec4(c, 1.); }` }));
 sea.rotation.x = -Math.PI / 2; sea.position.y = -1.2; scene.add(sea);
 
 // Brazil as a toy island
 function shapeFrom(ring) { const s = new THREE.Shape(); ring.forEach(([lon, lat], i) => { const x = X(lon), y = -Z(lat); i ? s.lineTo(x, y) : s.moveTo(x, y); }); return s; }
-const islandMat = [new THREE.MeshStandardMaterial({ color: 0x5fd47e, roughness: .85 }), new THREE.MeshStandardMaterial({ color: 0xe9c98a, roughness: .9 })];
+const terrain = (() => { const S = 1024, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
+  // shape coords: x in [-75,75], y = lat-based (north is +y); paint biomes by latitude band, then noise
+  const toPx = (sx, sy) => [(sx + 75) / 150 * S, S - (sy + 75) / 150 * S];
+  for (let py = 0; py < S; py += 4) { const sy = (S - py) / S * 150 - 75, lat = sy / SC - 14;
+    const g = lat > -8 ? [38, 72, 36] : lat > -20 ? [112, 112, 64] : [70, 102, 52]; x.fillStyle = `rgb(${g[0]},${g[1]},${g[2]})`; x.fillRect(0, py, S, 4); }
+  for (let i = 0; i < 26000; i++) { const px = Math.random() * S, py = Math.random() * S, r = 1 + Math.random() * 5, k = Math.random();
+    x.fillStyle = k < .4 ? "rgba(20,45,18,.35)" : k < .7 ? "rgba(140,128,80,.25)" : k < .9 ? "rgba(90,110,60,.3)" : "rgba(170,150,110,.25)"; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill(); }
+  x.strokeStyle = "rgba(60,80,110,.35)"; x.lineWidth = 2; for (let k = 0; k < 14; k++) { let [px, py] = [Math.random() * S, Math.random() * S * .5]; x.beginPath(); x.moveTo(px, py); for (let j = 0; j < 40; j++) { px += (Math.random() - .5) * 18; py += 6 + Math.random() * 6; x.lineTo(px, py); } x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / 150, 1 / 150); t.offset.set(.5, .5); t.anisotropy = 8; return t; })();
+const islandMat = [new THREE.MeshStandardMaterial({ map: terrain, roughness: .95 }), new THREE.MeshStandardMaterial({ color: 0x6e5d48, roughness: 1 })];
 BR.forEach((ring) => { const g = new THREE.ExtrudeGeometry(shapeFrom(ring), { depth: 3.6, bevelEnabled: true, bevelThickness: .8, bevelSize: .9, bevelSegments: 2, curveSegments: 1 });
   g.rotateX(-Math.PI / 2); g.translate(0, -1.2, 0); const m = new THREE.Mesh(g, islandMat); m.receiveShadow = true; m.castShadow = true; scene.add(m); });
 const BASEY = -1.2 + 3.6 + .8;
@@ -361,7 +378,7 @@ const BASEY = -1.2 + 3.6 + .8;
 // toy trees scattered on the island (decor)
 { const inside = (x, z) => { const ring = BR[0]; let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const xi = X(ring[i][0]), zi = Z(ring[i][1]), xj = X(ring[j][0]), zj = Z(ring[j][1]);
       if (((zi > z) !== (zj > z)) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
-  const N = 170, tm = new THREE.InstancedMesh(new THREE.ConeGeometry(1.4, 3.6, 6), new THREE.MeshStandardMaterial({ color: 0x1f9d55, roughness: .8 }), N), d = new THREE.Object3D(); let k = 0, guard = 0;
+  const N = 420, tm = new THREE.InstancedMesh(new THREE.ConeGeometry(.9, 2.6, 7), new THREE.MeshStandardMaterial({ color: 0x2c4a26, roughness: 1 }), N), d = new THREE.Object3D(); let k = 0, guard = 0;
   while (k < N && guard++ < 6000) { const x = -70 + Math.random() * 140, z = -70 + Math.random() * 140; if (!inside(x, z)) continue;
     if (Object.values(CAP).some(([la, lo]) => Math.hypot(X(lo) - x, Z(la) - z) < 5)) continue; const s = .6 + Math.random() * .8;
     d.position.set(x, BASEY + 1.8 * s, z); d.scale.setScalar(s); d.rotation.y = Math.random() * 6; d.updateMatrix(); tm.setMatrixAt(k++, d.matrix); }
@@ -370,10 +387,10 @@ const BASEY = -1.2 + 3.6 + .8;
 // state pads
 const pads = {}, padGeo = new THREE.CylinderGeometry(2.3, 2.6, 1.4, 20), padTop = new THREE.CylinderGeometry(1.5, 1.5, .3, 20);
 const lateRate = {}; D.stateTotals.forEach((s) => { lateRate[s.customer_state] = s.late_pct; });
-const WHITE = new THREE.Color(0xffffff), REDC = new THREE.Color(0xff4d2e), YEL = new THREE.Color(0xffd23f);
+const WHITE = new THREE.Color(0xd8d4cc), REDC = new THREE.Color(0xa63a2a), YEL = new THREE.Color(0xc9a24a);
 Object.keys(CAP).forEach((s) => { if (s === "SP") return; const [la, lo] = CAP[s]; const g = new THREE.Group(); g.position.set(X(lo), BASEY, Z(la)); scene.add(g);
   const k = Math.min(1, (lateRate[s] || 0) / 22); const col = WHITE.clone().lerp(REDC, k);
-  const m = new THREE.Mesh(padGeo, new THREE.MeshStandardMaterial({ color: col, roughness: .5 })); m.position.y = .7; m.castShadow = true; g.add(m);
+  const m = new THREE.Mesh(padGeo, new THREE.MeshStandardMaterial({ color: col, roughness: .8 })); m.position.y = .7; m.castShadow = true; g.add(m);
   const t = new THREE.Mesh(padTop, new THREE.MeshStandardMaterial({ color: 0x14213d, roughness: .4 })); t.position.y = 1.5; g.add(t);
   const big = ["RJ", "MG", "BA", "RS", "PR", "CE", "PE", "DF", "AM"].includes(s);
   let lab = null; if (big) { const dv = el("div", "lbl3" + (s === "RJ" ? " hot" : ""), s + " " + (lateRate[s] || 0).toFixed(1) + "%"); lab = new CSS2DObject(dv); lab.position.y = 4; g.add(lab); }
@@ -382,20 +399,20 @@ Object.keys(CAP).forEach((s) => { if (s === "SP") return; const [la, lo] = CAP[s
 // the hub (São Paulo)
 const hub = new THREE.Group(); hub.position.copy(HUB).setY(BASEY); scene.add(hub);
 { const M = (c, r = .6) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(9, 10, 1.6, 40), M(0x14213d)); base.position.y = .8; base.receiveShadow = true; hub.add(base);
-  const shed = new THREE.Mesh(new THREE.BoxGeometry(10, 5, 7), M(0xffd23f, .5)); shed.position.y = 4.1; shed.castShadow = true; hub.add(shed);
-  const roof = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 10.6, 3, 1), M(0x19a35b, .5)); roof.rotation.z = Math.PI / 2; roof.rotation.x = Math.PI / 6 + Math.PI; roof.scale.set(1, 1, .9); roof.position.y = 7.6; roof.castShadow = true; hub.add(roof);
-  const door = new THREE.Mesh(new THREE.BoxGeometry(4, 3, .2), M(0x1d4ed8)); door.position.set(0, 3.1, 3.55); hub.add(door);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(9, 10, 1.6, 40), M(0x3b3d40, .95)); base.position.y = .8; base.receiveShadow = true; hub.add(base);
+  const shed = new THREE.Mesh(new THREE.BoxGeometry(10, 5, 7), M(0xb9b6ae, .7)); shed.position.y = 4.1; shed.castShadow = true; hub.add(shed);
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 10.6, 3, 1), new THREE.MeshStandardMaterial({ color: 0x6b7076, metalness: .6, roughness: .45 })); roof.rotation.z = Math.PI / 2; roof.rotation.x = Math.PI / 6 + Math.PI; roof.scale.set(1, 1, .9); roof.position.y = 7.6; roof.castShadow = true; hub.add(roof);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(4, 3, .2), M(0x2d3136, .8)); door.position.set(0, 3.1, 3.55); hub.add(door);
   const belt = new THREE.Mesh(new THREE.TorusGeometry(8, .55, 8, 48), M(0x333a4d, .4)); belt.rotation.x = Math.PI / 2; belt.position.y = 1.9; hub.add(belt);
   const dv = el("div", "lbl3", "SP HUB · 71% of items ship from here"); const lab = new CSS2DObject(dv); lab.position.y = 12.5; hub.add(lab); }
 // boxes riding the conveyor ring
-const beltBoxes = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1, 1, 1.1), new THREE.MeshStandardMaterial({ color: 0xc8995a, roughness: .7 }), 22); beltBoxes.castShadow = true; hub.add(beltBoxes);
+const beltBoxes = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1, 1, 1.1), new THREE.MeshStandardMaterial({ color: 0xa47b4e, roughness: .9 }), 22); beltBoxes.castShadow = true; hub.add(beltBoxes);
 
 // the 1★ mountain next to the hub
 const PILE = new THREE.Vector3(HUB.x - 17, BASEY, HUB.z + 9);
 const starShape = (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .45 : 1.05, a = i / 10 * Math.PI * 2 + Math.PI / 2; const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? s.lineTo(x, y) : s.moveTo(x, y); } s.closePath(); return s; })();
 const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: .4, bevelEnabled: true, bevelThickness: .12, bevelSize: .1, bevelSegments: 1 }); starGeo.center();
-const MAXS = 260, pileI = new THREE.InstancedMesh(starGeo, new THREE.MeshStandardMaterial({ color: 0xff8a3d, roughness: .35, emissive: 0x7a1d00, emissiveIntensity: .25 }), MAXS);
+const MAXS = 260, pileI = new THREE.InstancedMesh(starGeo, new THREE.MeshStandardMaterial({ color: 0xc8632f, roughness: .45, metalness: .35 }), MAXS);
 pileI.castShadow = true; pileI.count = 0; scene.add(pileI);
 const slots = []; { let layer = 0; while (slots.length < MAXS) { const R = Math.max(1, 8.5 - layer * 1.05); const n = Math.max(1, Math.round(R * R * .9));
     for (let i = 0; i < n && slots.length < MAXS; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * R; slots.push(new THREE.Vector3(PILE.x + Math.cos(a) * r, PILE.y + .5 + layer * .75, PILE.z + Math.sin(a) * r)); } layer++; } }
@@ -406,15 +423,15 @@ function addPileStar() { if (pileN >= MAXS) return; const p = slots[pileN]; dS.p
 function clearPile() { pileN = 0; pileI.count = 0; pileLabel.o.position.y = PILE.y + 3; }
 
 // flying stars (from a late pad to the mountain)
-const FLY = 60, flyI = new THREE.InstancedMesh(starGeo, new THREE.MeshStandardMaterial({ color: 0xff8a3d, emissive: 0xff4d2e, emissiveIntensity: .6 }), FLY); flyI.count = FLY; scene.add(flyI);
+const FLY = 60, flyI = new THREE.InstancedMesh(starGeo, new THREE.MeshStandardMaterial({ color: 0xc8632f, roughness: .45, metalness: .35 }), FLY); flyI.count = FLY; scene.add(flyI);
 const flyers = []; for (let i = 0; i < FLY; i++) { flyers.push({ on: false }); dS.position.set(0, -50, 0); dS.updateMatrix(); flyI.setMatrixAt(i, dS.matrix); }
 function launchStar(from) { const f = flyers.find((q) => !q.on); if (!f) { addPileStar(); return; } f.on = true; f.t0 = performance.now(); f.d = reduce ? 1 : 1100 + Math.random() * 300; f.a = from.clone().setY(from.y + 3); f.b = slots[Math.min(pileN + flyers.filter((q) => q.on).length - 1, MAXS - 1)].clone(); f.spin = Math.random() * 6; }
 
 // trucks
 const TN = 70, trucks = [];
 const cabGeo = new THREE.BoxGeometry(1.5, 1.3, 1.5), boxGeo = new THREE.BoxGeometry(2.4, 1.8, 1.7), wheelGeo = new THREE.CylinderGeometry(.42, .42, 1.9, 10); wheelGeo.rotateX(Math.PI / 2);
-const cabOn = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: .5 }), boxOn = new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: .5 });
-const boxLate = new THREE.MeshStandardMaterial({ color: 0xff4d2e, roughness: .5, emissive: 0x5a0e00, emissiveIntensity: .4 }), wheelM = new THREE.MeshStandardMaterial({ color: 0x14213d });
+const cabOn = new THREE.MeshStandardMaterial({ color: 0x2f4a6b, roughness: .35, metalness: .4 }), boxOn = new THREE.MeshStandardMaterial({ color: 0xe9e6df, roughness: .6 });
+const boxLate = new THREE.MeshStandardMaterial({ color: 0xa63a2a, roughness: .6 }), wheelM = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: .9 });
 for (let i = 0; i < TN; i++) { const g = new THREE.Group(); const cab = new THREE.Mesh(cabGeo, cabOn); cab.position.set(1.8, .95, 0); const bx = new THREE.Mesh(boxGeo, boxOn); bx.position.set(-.2, 1.2, 0);
   const w1 = new THREE.Mesh(wheelGeo, wheelM); w1.position.set(1.5, .42, 0); const w2 = new THREE.Mesh(wheelGeo, wheelM); w2.position.set(-.9, .42, 0);
   cab.castShadow = bx.castShadow = true; g.add(cab, bx, w1, w2); g.visible = false; g.scale.setScalar(1.35); scene.add(g); trucks.push({ g, bx, on: false }); }
@@ -502,7 +519,7 @@ setInterval(() => tickSim(performance.now()), 50);
 function frame(now) {
   requestAnimationFrame(frame); if (!gl || !visible) { last = now; return; }
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  sea.material.uniforms.t.value = now / 1000;
+  sea.material.uniforms.t.value = now / 1000; sea.material.uniforms.cam.value.copy(camera.position);
   // belt boxes
   for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283 + now / 2600; dS.position.set(Math.cos(a) * 8, 2.6, Math.sin(a) * 8); dS.rotation.set(0, -a, 0); dS.scale.setScalar(1); dS.updateMatrix(); beltBoxes.setMatrixAt(i, dS.matrix); }
   beltBoxes.instanceMatrix.needsUpdate = true;
