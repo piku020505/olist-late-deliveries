@@ -1,5 +1,5 @@
-"""Builds the Pages site from outputs/ plus a month x state table: docs/index.html (the 3D
-marketplace game and story) and docs/evidence.html (the full chart explorer). Run after analysis.py."""
+"""Builds the Pages site from outputs/ plus a month x state table: docs/index.html
+(the terminal game) and docs/evidence.html (the full chart explorer). Run after analysis.py."""
 import json
 import sys
 from pathlib import Path
