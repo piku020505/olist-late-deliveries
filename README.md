@@ -8,7 +8,7 @@ A strategy and ops case on Olist, a Brazilian marketplace (96,470 delivered orde
 
 [![Play](https://img.shields.io/badge/%E2%96%B6%20PLAY-Parcel_Panic-ffd23f?style=for-the-badge)](https://piku020505.github.io/olist-late-deliveries/) [![Memo](https://img.shields.io/badge/Read_the_memo-1d1530?style=for-the-badge)](memo.md) [![All cases](https://img.shields.io/badge/All_case_files-ffb300?style=for-the-badge)](https://case-files-pravin.vercel.app/)
 
-**▶ [Play Parcel Panic](https://piku020505.github.io/olist-late-deliveries/)**: a 3D toy sorting hub on a map of Brazil. Watch 20 months of real orders roll out in trucks, see late ones turn into a mountain of 1★ reviews, then pull one lever and replay. Every number in it comes from the analysis in this repo. The full chart explorer is [here](https://piku020505.github.io/olist-late-deliveries/evidence.html).
+**▶ [Play Parcel Panic](https://piku020505.github.io/olist-late-deliveries/)**: a 3D sorting hub on a map of Brazil. Watch 20 months of real orders roll out in trucks, see late ones turn into a mountain of 1★ reviews, then pull one lever and replay. Every number in it comes from the analysis in this repo. The full chart explorer is [here](https://piku020505.github.io/olist-late-deliveries/evidence.html).
 
 [![Parcel Panic gameplay](docs/preview.gif)](https://piku020505.github.io/olist-late-deliveries/)
 
