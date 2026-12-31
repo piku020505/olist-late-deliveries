@@ -1,5 +1,5 @@
-"""Builds the Pages site from outputs/ plus a month x state table: docs/index.html
-(the terminal game) and docs/evidence.html (the full chart explorer). Run after analysis.py."""
+"""Builds from outputs/ plus a month x state table: docs/game.html
+(the older 3D version) and docs/evidence.html (the full chart explorer). Run after analysis.py."""
 import json
 import sys
 from pathlib import Path
@@ -40,7 +40,7 @@ def main(folder):
     blob = json.dumps(data, separators=(",", ":"))
     brazil = (ROOT / "src" / "brazil_outline.json").read_text()
     (ROOT / "docs").mkdir(exist_ok=True)
-    for src, dst in (("game_template.html", "index.html"), ("page_template.html", "evidence.html")):
+    for src, dst in (("game_template.html", "game.html"), ("page_template.html", "evidence.html")):
         html = (ROOT / "src" / src).read_text().replace("/*DATA*/null", blob).replace("/*BRAZIL*/null", brazil)
         (ROOT / "docs" / dst).write_text(html)
         print("wrote docs/" + dst, len(html) // 1024, "KB")

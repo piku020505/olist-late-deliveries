@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcel Panic: what late deliveries cost a marketplace</title>
+<meta name="description" content="Late orders were 6.8% of deliveries and 32.5% of the 1 and 2 star reviews. A strategy case on 96,470 Olist orders.">
+<meta property="og:title" content="SLOW: what late deliveries cost a marketplace">
+<meta property="og:description" content="Late orders were 6.8% of deliveries and 32.5% of the 1 and 2 star reviews. See where the delay happens and which fix to pay for first.">
+<meta property="og:image" content="https://piku020505.github.io/olist-late-deliveries/cover-2027.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f87012">
+<link rel="preload" href="fonts/BowlbyOne-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Bowlby;src:url(fonts/BowlbyOne-Regular.woff2);font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/Poppins-Medium.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/Poppins-SemiBold.woff2);font-weight:600;font-display:swap}
+:root{--o:#f87012;--ink:#4a1500;--kraft:#e2b98a;--sky:#bfe3f2;--pad:clamp(20px,5.2vw,76px);color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--o);color:var(--ink);font:500 17px/1.55 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px}
+h2{font:400 clamp(32px,5vw,70px)/1.04 Bowlby,sans-serif;margin:0 0 .4em;max-width:17ch;text-wrap:balance}
+p{margin:0 0 1em;max-width:58ch}
+section{padding:clamp(60px,8vw,120px) var(--pad)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.top{position:absolute;inset:0 0 auto;z-index:3;display:flex;justify-content:space-between;gap:16px;padding:26px var(--pad);font-weight:600}
+.top nav{display:flex;gap:22px}
+.hero{position:relative;min-height:100svh;overflow:hidden;padding:80px var(--pad) 44px;display:flex;flex-direction:column;justify-content:flex-end}
+.word{position:absolute;inset:0;margin:0;color:#fff;font:400 25.5vw/1 Bowlby,sans-serif}
+.word span{position:absolute;top:46%;transform:translateY(-54%)}
+.word .a{left:calc(var(--pad) - 1vw);letter-spacing:-.03em}.word .b{right:calc(var(--pad) - 2vw)}
+.word img{position:absolute;left:53%;top:46%;width:62vw;height:auto;transform:translate(-50%,-52%);max-width:none}
+.hero p{position:relative;font-size:clamp(20px,2.2vw,31px);line-height:1.35;font-weight:600;margin:0;max-width:36em}
+/* crawl */
+.crawl{background:var(--sky);overflow:hidden}
+.read{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 26px;margin:26px 0 0}
+.read b{font:400 clamp(92px,17vw,260px)/.95 Bowlby;font-variant-numeric:tabular-nums}
+.read span{font-size:clamp(19px,2vw,28px);font-weight:600;max-width:15em;line-height:1.35}
+.track{position:relative;margin-top:clamp(96px,13vw,190px)}
+.track .line{height:16px;border-radius:9px;background:#fff}
+.track .wet{position:absolute;left:0;top:0;height:16px;border-radius:9px;background:var(--o)}
+.track img{position:absolute;bottom:8px;width:clamp(120px,17vw,250px);height:auto;transform:translateX(-50%) scaleX(-1);left:0;pointer-events:none;filter:drop-shadow(0 7px 4px rgba(40,20,0,.28))}
+.track input{position:absolute;inset:-130px -10px -14px;width:calc(100% + 20px);height:auto;opacity:0;cursor:grab;margin:0;touch-action:pan-y}
+.track:focus-within .line{outline:3px solid var(--ink);outline-offset:4px}
+.ticks{display:flex;justify-content:space-between;margin-top:16px;font-size:15px}
+/* share */
+.share{background:var(--kraft)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,7vw,110px);margin-top:40px}
+.pair h3{font:400 clamp(20px,2.2vw,30px)/1.15 Bowlby;margin:0 0 22px;min-height:2.3em}
+.hund{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.hund img{width:100%;height:auto}.hund img.off{opacity:.17;filter:grayscale(1)}
+/* months */
+.months{background:var(--ink);color:#fff}
+.seg{display:inline-flex;border:3px solid currentColor;border-radius:99px;overflow:hidden;margin:16px 0 44px}
+.seg button{all:unset;cursor:pointer;padding:9px 24px;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--o);outline-offset:-6px;border-radius:99px}
+.scroll{overflow-x:auto;overflow-y:hidden}
+.stacks{display:grid;grid-template-columns:repeat(20,minmax(44px,1fr));gap:6px;align-items:end;height:500px;min-width:980px}
+.stacks div{display:flex;flex-direction:column;align-items:center}
+.stacks .p{width:100%;display:flex;flex-direction:column-reverse;align-items:center}
+.stacks .p img{width:min(100%,60px);height:auto;margin-top:-52%;animation:fall .35s backwards}
+.stacks .p img:last-child{margin-top:0}
+@keyframes fall{from{transform:translateY(-60px);opacity:0}}
+.stacks b{font-weight:600;font-size:15px;margin-bottom:8px}.stacks small{font-size:13px;margin-top:10px;text-align:center;line-height:1.25}
+/* transit */
+.transit{background:#fff;overflow:hidden}
+.trip{margin-top:44px}.trip div{position:relative;margin:0 0 54px;padding-top:clamp(66px,9vw,124px)}
+.trip img{position:absolute;width:clamp(86px,12vw,170px);height:auto;bottom:calc(100% - clamp(66px,9vw,124px) - 6px);left:calc(var(--d)/28*100%);transform:translateX(-72%) scaleX(-1)}
+.trip i{display:block;height:14px;border-radius:8px;background:var(--o);width:calc(var(--d)/28*100%)}
+.trip p{margin:12px 0 0;font-weight:600}
+/* fixes */
+.fix{background:var(--o);overflow:hidden}.fix h2{color:#fff}
+.fixes{display:grid;grid-template-columns:minmax(280px,1fr) 1.25fr;gap:clamp(28px,6vw,90px);margin-top:36px;align-items:start}
+.fixes button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:16px 20px;border-radius:16px;font-weight:600;font-size:19px;line-height:1.3}
+.fixes button+button{margin-top:6px}
+.fixes button:hover{background:#fff4}
+.fixes button[aria-pressed=true]{background:#fff}.fixes button:focus-visible{outline:3px solid var(--ink)}
+.pile{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+.pile img{width:100%;height:auto;transition:transform .45s cubic-bezier(.5,0,.8,.4),opacity .4s;transition-delay:var(--t)}
+.pile img.gone{transform:translate(60px,-90px) rotate(18deg);opacity:0}
+.res{margin:22px 0 0;font-size:19px;font-weight:600;min-height:5.2em}
+.res b{font:400 clamp(44px,6vw,86px)/1 Bowlby;color:#fff;display:block;margin-bottom:8px}
+.end{background:var(--kraft);display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(30px,7vw,110px)}
+.end h3{font:400 23px/1.2 Bowlby;margin:0 0 .6em}.end ul,.end ol{margin:0 0 2em;padding-left:1.2em}.end li{margin-bottom:.6em}
+footer{background:var(--ink);color:#fff;padding:40px var(--pad);display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+@media(max-width:800px){
+ .hero{min-height:92svh}
+ .word{font-size:47vw}.word span{top:auto}.word .a{top:84px;left:14px;transform:none}.word .b{bottom:118px;right:14px;transform:none}
+ .word img{width:136vw;top:47%;left:52%}
+ .pair,.fixes,.end{grid-template-columns:1fr}.pair h3{min-height:0}
+ .ticks span:not(:first-child):not(:last-child){display:none}
+ .top nav{gap:16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><span>Parcel Panic</span><nav><a href="https://github.com/piku020505/olist-late-deliveries/blob/main/memo.md">Memo</a><a href="https://github.com/piku020505/olist-late-deliveries">Code</a><a href="https://case-files-pravin.vercel.app/">All cases</a></nav></header>
+<main>
+<section class="hero">
+  <h1 class="word" aria-label="Slow"><img src="img/hero-snail.webp" alt="" width="1300" height="838"><span class="a" aria-hidden="true">SL</span><span class="b" aria-hidden="true">W</span><img src="img/hero-snail-front.webp" alt="" width="1300" height="838"></h1>
+  <p>6.8% of orders came late. They left 32.5% of the 1 and 2 star reviews.</p>
+</section>
+<section class="crawl">
+  <h2>Drag the snail to deliver later</h2>
+  <div class="read"><b id="pct"></b><span id="when" aria-live="polite"></span></div>
+  <div class="track"><div class="line"></div><div class="wet" id="wet"></div><img src="img/snail.webp" id="snail" alt="" width="1000" height="700"><input type="range" id="days" min="0" max="7" step="1" value="3" aria-label="When the order arrived"></div>
+  <div class="ticks" id="ticks"></div>
+</section>
+<section class="share">
+  <h2>Few parcels, a third of the anger</h2>
+  <div class="pair"><div><h3>Of every 100 orders, 7 came late</h3><div class="hund" id="h1"></div></div><div><h3>Of every 100 bad reviews, 32 came from late orders</h3><div class="hund" id="h2"></div></div></div>
+</section>
+<section class="months">
+  <h2>It broke in two waves</h2>
+  <p>Late orders each month, as a share of orders placed. One parcel is about 2%. Rio de Janeiro took the worst of both waves.</p>
+  <div class="seg" id="seg"><button aria-pressed="true" data-k="late_pct">All of Brazil</button><button aria-pressed="false" data-k="late_pct_rio">Rio only</button></div>
+  <div class="scroll" tabindex="0" aria-label="Late orders by month"><div class="stacks" id="stacks"></div></div>
+</section>
+<section class="transit">
+  <h2>The parcels got stuck with the carrier</h2>
+  <p>Sellers took a median of 1.8 days to hand over on-time orders and 3.1 days for late ones. The time in transit is where they part.</p>
+  <div class="trip" id="trip"></div>
+</section>
+<section class="fix">
+  <h2>You can pay for one fix. Which?</h2>
+  <p>Each parcel is about 100 of the 6,534 late orders. Pick a fix to see how many it would have saved. The fixes overlap, so they can't be added together.</p>
+  <div class="fixes"><div id="btns"></div><div><div class="pile" id="pile"></div><p class="res" id="res" aria-live="polite"></p></div></div>
+</section>
+<section class="end">
+  <div><h2>Book carrier capacity before the peak</h2>
+    <p>Start with the São Paulo to Rio route, which carried 17.6% of all late orders. Hold sellers to their handover deadline at the same time, because it is cheap and doesn't depend on carriers.</p>
+    <p>I wouldn't pad delivery promises. It looks as good as the seller fix on paper, but slow routes would need 6.7 extra promised days on average, and this data can't show how many buyers would leave at checkout.</p></div>
+  <div><h3>Next quarter</h3>
+    <ol><li>Agree extra capacity and a backup carrier before November.</li><li>Track the late rate every week by destination state.</li><li>Flag sellers who keep missing the handover deadline.</li><li>Message the buyer when an order slips past its date.</li></ol>
+    <h3>What this can't tell you</h3>
+    <ul><li>Why the two waves happened. That needs the carriers' own data.</li><li>What happened to the 3% of orders that never arrived. They are left out.</li><li>Whether late buyers leave. Repeat orders were 2.6% against 3.2%, which isn't a clear difference.</li></ul>
+    <p><a href="evidence.html">See all the charts</a></p></div>
+</section>
+</main>
+<footer><span>Pravin Kumar Mahato. Data: 96,470 delivered Olist orders, 2016 to 2018.</span><span>Next case: <a href="https://piku020505.github.io/instacart-habits/">turning early grocery orders into a weekly habit</a></span></footer>
+<script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString("en-US");
+const P='<img src="img/parcel.webp" alt="" width="500" height="415"';
+// crawl
+const B=D.buckets,rng=$("days");
+$("ticks").innerHTML=B.map(b=>`<span>${b.arrival}</span>`).join("");
+function crawl(){const i=+rng.value,b=B[i],x=(i+.5)/B.length*100;
+  $("pct").textContent=Math.round(b.bad_review_pct)+"%";
+  $("when").textContent=`of orders arriving ${b.arrival.toLowerCase()==="on the day"?"on the promised day":b.arrival.toLowerCase()} got 1 or 2 stars`;
+  $("snail").style.left=x+"%";$("wet").style.width=x+"%";rng.setAttribute("aria-valuetext",b.arrival)}
+rng.oninput=crawl;crawl();
+// hundreds
+const hund=(id,n)=>$(id).innerHTML=Array.from({length:100},(_,i)=>P+(i<n?"":' class="off"')+">").join("");
+hund("h1",Math.round(D.summary.late_pct));hund("h2",Math.round(D.summary.bad_reviews_from_late_pct));
+// months
+const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function stacks(k){$("stacks").innerHTML=D.months.map((m,j)=>{const[y,mo]=m.month.split("-");const n=Math.max(1,Math.round(m[k]/2));
+  return `<div><b>${Math.round(m[k])}%</b><span class="p">${Array.from({length:n},(_,i)=>P+` style="animation-delay:${j*18+i*25}ms;z-index:${i}">`).join("")}</span><small>${M[mo-1]}<br>${mo==="01"||j===0?y:"&nbsp;"}</small></div>`}).join("")}
+$("seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("seg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));stacks(b.dataset.k)};
+stacks("late_pct");document.querySelector(".scroll").scrollLeft=430;
+// transit
+$("trip").innerHTML=D.stages.map(s=>`<div style="--d:${s.transit_days}"><img src="img/snail.webp" alt="" width="1000" height="700"><i></i><p>${s.late}: ${Math.round(s.transit_days)} days with the carrier</p></div>`).join("");
+// fixes
+const F=[["Plan carrier capacity","Book carrier capacity for the peak months","The three worst months run at a typical month's late rate of 4.4%."],["Make sellers","Make sellers hand over on time","Orders with a missed handover run late as often as the others."],["Fix the","Fix the São Paulo to Rio route","That route runs at the overall late rate of 6.8%."],["Pad","Promise later dates on slow routes","It takes 6.7 extra promised days on average, and I wouldn't do it."]]
+  .map(([k,t,n])=>({t,n,...D.fixes.find(f=>f.fix.startsWith(k))}));
+const N=Math.round(D.summary.late_orders/100);
+$("pile").innerHTML=Array.from({length:N},(_,i)=>P+` style="--t:${(i*37%N)*6}ms">`).join("");
+$("btns").innerHTML=F.map((f,i)=>`<button data-i="${i}" aria-pressed="false">${f.t}</button>`).join("");
+function fix(i){const f=F[i];$("btns").querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+  const n=Math.round(f.late_orders_avoided/100);[...$("pile").children].forEach((c,j)=>c.classList.toggle("gone",j>=N-n));
+  $("res").innerHTML=`<b>${fmt(f.late_orders_avoided)} saved</b>${Math.round(f.share_of_late_pct)}% of late orders, and up to ${fmt(f.bad_reviews_avoided_up_to)} bad reviews. ${f.n}`}
+$("btns").onclick=e=>{const b=e.target.closest("button");if(b)fix(+b.dataset.i)};fix(0);
+</script>
+</body>
+</html>
