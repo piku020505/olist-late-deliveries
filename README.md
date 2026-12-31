@@ -1,6 +1,6 @@
 # What late deliveries really cost a marketplace
 
-[![What late deliveries cost a marketplace](docs/cover.png)](https://piku020505.github.io/olist-late-deliveries/)
+[![The word SLOW with a snail carrying a parcel as the O](docs/cover-2027.jpg)](https://piku020505.github.io/olist-late-deliveries/)
 
 A strategy and ops case on Olist, a Brazilian marketplace (96,470 delivered orders, 2016 to 2018). It asks three questions: how much late deliveries hurt, where they come from, and which fix to fund first.
 
